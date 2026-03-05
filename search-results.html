@@ -1,0 +1,250 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results - TravelHub India</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3"><span class="h-12 w-12 rounded-xl overflow-hidden ring-2 ring-orange-300 shadow-lg"><img src="https://res.cloudinary.com/dlsf5iyct/image/upload/v1771428505/ChatGPT_Image_Feb_18_2026_08_53_28_PM_asdfghjk_bmefnx.png" alt="TravelHub India logo" class="h-full w-full object-cover object-center scale-[1.35] transition-transform duration-300 hover:scale-[1.5]"></span><span class="text-2xl font-bold bg-gradient-to-r from-orange-500 to-green-600 text-transparent bg-clip-text">TravelHub India</span></div>
+                <div class="flex items-center space-x-6">
+                    <a href="home.html" class="inline-flex items-center text-orange-600 font-semibold hover:text-orange-700 transition">
+                        <i class="fas fa-arrow-left mr-2"></i>Back to Home
+                    </a>
+                    <span id="userName" class="text-gray-700 font-medium"></span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Search Summary -->
+    <section class="bg-gradient-to-r from-purple-600 to-purple-700 py-6">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between text-white">
+                <div>
+                    <h1 class="text-2xl font-bold mb-1">
+                        <span id="fromCity"></span> → <span id="toCity"></span>
+                    </h1>
+                    <p class="text-purple-100">
+                        <i class="fas fa-calendar mr-2"></i><span id="travelDate"></span>
+                        <span class="mx-3">|</span>
+                        <i class="fas fa-ticket-alt mr-2"></i><span id="resultsCount">0</span> options available
+                    </p>
+                </div>
+                <button onclick="window.location.href='home.html'" class="bg-white text-purple-600 px-6 py-2 rounded-lg font-semibold hover:bg-purple-50 transition">
+                    <i class="fas fa-edit mr-2"></i>Modify Search
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="py-8">
+        <div class="container mx-auto px-4">
+            <div>
+                <div class="max-w-5xl mx-auto">
+                    <!-- Loading State -->
+                    <div id="loadingState" class="text-center py-12">
+                        <i class="fas fa-spinner fa-spin text-4xl text-purple-600 mb-4"></i>
+                        <p class="text-gray-600">Searching for best options...</p>
+                    </div>
+
+                    <!-- No Results -->
+                    <div id="noResults" class="hidden text-center py-12">
+                        <i class="fas fa-search text-6xl text-gray-300 mb-4"></i>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2">No Results Found</h3>
+                        <p class="text-gray-600 mb-6">Try adjusting your search criteria or filters</p>
+                        <button onclick="window.location.href='home.html'" class="px-6 py-3 bg-purple-600 text-white rounded-lg font-bold hover:bg-purple-700 transition">
+                            Back to Search
+                        </button>
+                    </div>
+
+                    <!-- Results Container -->
+                    <div id="resultsContainer" class="space-y-4 hidden">
+                        <!-- Results will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="auth.js"></script>
+    <script src="database.js"></script>
+    <script>
+        requireAuth();
+        const user = getCurrentUser() || { userName: 'Traveler' };
+        document.getElementById('userName').textContent = (user.userName || 'Traveler').split(' ')[0];
+
+        // Get search params and normalize transport type (text-only)
+        const searchParams = JSON.parse(sessionStorage.getItem('searchParams') || '{}');
+
+        function normalizeVehicleType(val) {
+            const v = (val || '').toString().trim().toLowerCase();
+            if (['buses','bus'].includes(v)) return 'buses';
+            if (['trains','train'].includes(v)) return 'trains';
+            if (['flights','flight'].includes(v)) return 'flights';
+            return 'buses';
+        }
+
+        searchParams.type = normalizeVehicleType(searchParams.type);
+
+        if (!searchParams.from || !searchParams.to || !searchParams.date) {
+            window.location.href = 'home.html';
+        }
+
+        // Display search info
+        document.getElementById('fromCity').textContent = searchParams.from;
+        document.getElementById('toCity').textContent = searchParams.to;
+        document.getElementById('travelDate').textContent = new Date(searchParams.date).toLocaleDateString('en-IN', {
+            day: 'numeric', month: 'short', year: 'numeric'
+        });
+
+        let allResults = [];
+        let filteredResults = [];
+
+        // Search and display results
+        function performSearch() {
+            const results = searchVehicles(searchParams.from, searchParams.to, searchParams.date, searchParams.type);
+            allResults = results;
+            filteredResults = results;
+            
+            setTimeout(() => {
+                document.getElementById('loadingState').style.display = 'none';
+                
+                if (results.length === 0) {
+                    document.getElementById('noResults').classList.remove('hidden');
+                } else {
+                    document.getElementById('resultsContainer').classList.remove('hidden');
+                    displayResults(results);
+                }
+            }, 1500);
+        }
+
+        // Display results
+        function displayResults(results) {
+            document.getElementById('resultsCount').textContent = results.length;
+            const container = document.getElementById('resultsContainer');
+            
+            container.innerHTML = results.map(vehicle => {
+                const vehicleIcon = searchParams.type === 'buses' ? 'bus' : 
+                                   searchParams.type === 'trains' ? 'train' : 'plane';
+                const operatorName = vehicle.operator || vehicle.name || vehicle.airline;
+                const trainOptions = searchParams.type === 'trains' && vehicle.classFares
+                    ? Object.entries(vehicle.classFares).map(([k, v]) => ({ code: k, fare: Number(v || 0), available: Number((vehicle.classAvailability || {})[k] || 0) }))
+                    : [];
+                const flightOptions = searchParams.type === 'flights' && vehicle.cabinFares
+                    ? Object.entries(vehicle.cabinFares).map(([k, v]) => ({ code: k, fare: Number(v || 0), available: Number((vehicle.cabinAvailability || {})[k] || 0) }))
+                    : [];
+                const options = trainOptions.length ? trainOptions : flightOptions;
+                const liveOptions = options.filter(o => Number(o.available || 0) > 0);
+                const shownPrice = liveOptions.length
+                    ? Math.min(...liveOptions.map(o => o.fare))
+                    : (options.length ? Math.min(...options.map(o => o.fare)) : Number(vehicle.price || 0));
+                
+                return `
+                    <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition p-6">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <!-- Vehicle Info -->
+                            <div class="flex-1">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-${vehicleIcon} text-purple-600 text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-lg">${operatorName}</h3>
+                                        <p class="text-sm text-gray-600">${vehicle.category}</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="grid grid-cols-3 gap-4 mb-3">
+                                    <div>
+                                        <p class="text-xs text-gray-500">Departure</p>
+                                        <p class="font-bold text-lg">${vehicle.startTime}</p>
+                                        <p class="text-xs text-gray-600">${vehicle.from}</p>
+                                    </div>
+                                    <div class="text-center">
+                                        <p class="text-xs text-gray-500">Duration</p>
+                                        <div class="flex items-center justify-center my-1">
+                                            <div class="w-full h-0.5 bg-gray-300"></div>
+                                        </div>
+                                        <p class="text-xs text-gray-600">${vehicle.distance} km</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-xs text-gray-500">Arrival</p>
+                                        <p class="font-bold text-lg">${vehicle.endTime}</p>
+                                        <p class="text-xs text-gray-600">${vehicle.to}</p>
+                                    </div>
+                                </div>
+
+                                ${vehicle.amenities ? `
+                                    <div class="flex gap-2 flex-wrap">
+                                        ${vehicle.amenities.map(amenity => `
+                                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">
+                                                ${amenity}
+                                            </span>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
+                            </div>
+
+                            <!-- Price and Book -->
+                            <div class="md:text-right md:border-l md:pl-6">
+                                <p class="text-sm text-gray-600 mb-1">${vehicle.availableSeats} seats available</p>
+                                <p class="text-3xl font-bold text-orange-600 mb-3">₹${shownPrice.toLocaleString()}</p>
+                                ${options.length ? `<p class="text-xs text-gray-500 mb-2">Starting fare (${options.length} classes)</p>` : ''}
+                                <button 
+                                    data-vehicle-id="${vehicle.id}"
+                                    class="book-now-btn w-full md:w-auto px-8 py-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-lg font-bold shadow-lg hover:shadow-xl transition"
+                                >
+                                    Book Now
+                                </button>
+                                <p class="text-xs text-gray-500 mt-2">Vehicle No: ${vehicle.number}</p>
+                                ${options.length ? `
+                                    <div class="mt-2 flex flex-wrap gap-1 justify-end">
+                                        ${options.slice(0, 4).map(o => `<span class="text-[10px] px-2 py-1 rounded-full bg-slate-100 text-slate-700">${o.code}: ₹${o.fare.toLocaleString()}</span>`).join('')}
+                                    </div>
+                                ` : ''}
+                                ${(vehicle.availableSeats || 0) <= 5 ? `
+                                    <p class="text-xs text-rose-600 mt-1 font-semibold">Hurry: Only ${vehicle.availableSeats} seats left</p>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Book vehicle
+        function bookVehicleById(vehicleId) {
+            const vehicle = allResults.find(v => v.id === vehicleId);
+            if (!vehicle) {
+                alert('Selected option is no longer available. Please search again.');
+                return;
+            }
+            sessionStorage.setItem('selectedVehicle', JSON.stringify(vehicle));
+            sessionStorage.setItem('searchParams', JSON.stringify(searchParams));
+            window.location.href = 'booking.html';
+        }
+
+        document.getElementById('resultsContainer').addEventListener('click', function(e) {
+            const btn = e.target.closest('.book-now-btn');
+            if (!btn) return;
+            const vehicleId = btn.dataset.vehicleId;
+            if (vehicleId) bookVehicleById(vehicleId);
+        });
+
+        // Initialize
+        performSearch();
+    </script>
+</body>
+</html>
+
+
+

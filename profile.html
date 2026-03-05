@@ -1,0 +1,404 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - TravelHub India</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3"><span class="h-12 w-12 rounded-xl overflow-hidden ring-2 ring-orange-300 shadow-lg"><img src="https://res.cloudinary.com/dlsf5iyct/image/upload/v1771428505/ChatGPT_Image_Feb_18_2026_08_53_28_PM_asdfghjk_bmefnx.png" alt="TravelHub India logo" class="h-full w-full object-cover object-center scale-[1.35] transition-transform duration-300 hover:scale-[1.5]"></span><span class="text-2xl font-bold bg-gradient-to-r from-orange-500 to-green-600 text-transparent bg-clip-text">TravelHub India</span></div>
+                <div class="flex items-center space-x-6">
+                    <a href="home.html" class="text-gray-700 hover:text-purple-600">Home</a>
+                    <a href="my-bookings.html" class="text-gray-700 hover:text-purple-600">My Bookings</a>
+                    <a href="profile.html" class="text-purple-600 font-semibold">Profile</a>
+                    <button onclick="logoutUser()" class="text-red-600 hover:text-red-700">
+                        <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Sidebar -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <!-- Profile Picture -->
+                    <div class="text-center mb-6">
+                        <div class="w-32 h-32 bg-gradient-to-br from-purple-600 to-purple-700 rounded-full flex items-center justify-center mx-auto mb-4 text-white text-5xl font-bold">
+                            <span id="initials"></span>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-800" id="userName"></h2>
+                        <p class="text-gray-600" id="userEmail"></p>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="text-center p-4 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg text-white">
+                            <p class="text-3xl font-bold" id="totalBookings">0</p>
+                            <p class="text-sm text-blue-100">Total Bookings</p>
+                        </div>
+                        <div class="text-center p-4 bg-gradient-to-br from-green-500 to-green-600 rounded-lg text-white">
+                            <p class="text-3xl font-bold" id="totalSpent">₹0</p>
+                            <p class="text-sm text-green-100">Total Spent</p>
+                        </div>
+                    </div>
+
+                    <!-- Member Since -->
+                    <div class="border-t pt-4">
+                        <p class="text-sm text-gray-600">Member Since</p>
+                        <p class="font-semibold" id="memberSince"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="lg:col-span-2 space-y-6">
+                
+                <!-- Personal Information -->
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-2xl font-bold">Personal Information</h3>
+                        <button id="editProfileBtn" class="px-4 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 transition">
+                            <i class="fas fa-edit mr-2"></i>Edit Profile
+                        </button>
+                    </div>
+
+                    <form id="profileForm">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">First Name</label>
+                                <input type="text" id="firstName" class="w-full px-4 py-3 border rounded-lg bg-gray-50" disabled>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Last Name</label>
+                                <input type="text" id="lastName" class="w-full px-4 py-3 border rounded-lg bg-gray-50" disabled>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Email</label>
+                                <input type="email" id="email" class="w-full px-4 py-3 border rounded-lg bg-gray-100" disabled>
+                                <p class="text-xs text-gray-500 mt-1">Email cannot be changed</p>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Phone Number</label>
+                                <input type="tel" id="phone" class="w-full px-4 py-3 border rounded-lg bg-gray-50" disabled>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Date of Birth</label>
+                                <input type="date" id="dob" class="w-full px-4 py-3 border rounded-lg bg-gray-50" disabled>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Gender</label>
+                                <select id="gender" class="w-full px-4 py-3 border rounded-lg bg-gray-50" disabled>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 flex gap-4" id="actionButtons" style="display: none;">
+                            <button type="submit" class="flex-1 px-6 py-3 bg-green-600 text-white rounded-lg font-bold hover:bg-green-700 transition">
+                                <i class="fas fa-save mr-2"></i>Save Changes
+                            </button>
+                            <button type="button" id="cancelBtn" class="flex-1 px-6 py-3 border-2 border-gray-300 rounded-lg font-bold hover:bg-gray-50 transition">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Change Password -->
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-2xl font-bold mb-6">Change Password</h3>
+                    
+                    <form id="passwordForm">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Current Password</label>
+                                <div class="relative">
+                                    <input type="password" id="currentPassword" placeholder="Enter current password" class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-purple-500 pr-12">
+                                    <button type="button" id="toggleCurrentPassword" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700">
+                                        <i class="fas fa-eye" id="currentPasswordEyeIcon"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">New Password</label>
+                                <div class="relative">
+                                    <input type="password" id="newPassword" placeholder="Enter new password" class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-purple-500 pr-12">
+                                    <button type="button" id="toggleNewPassword" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700">
+                                        <i class="fas fa-eye" id="newPasswordEyeIcon"></i>
+                                    </button>
+                                </div>
+                                <div class="mt-2 h-2 bg-gray-200 rounded-full">
+                                    <div id="passwordStrength" class="h-full rounded-full transition-all"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Confirm New Password</label>
+                                <div class="relative">
+                                    <input type="password" id="confirmPassword" placeholder="Confirm new password" class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-purple-500 pr-12">
+                                    <button type="button" id="toggleConfirmPassword" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700">
+                                        <i class="fas fa-eye" id="confirmPasswordEyeIcon"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full mt-6 px-6 py-3 bg-orange-600 text-white rounded-lg font-bold hover:bg-orange-700 transition">
+                            <i class="fas fa-lock mr-2"></i>Update Password
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Account Settings -->
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-2xl font-bold mb-6">Account Settings</h3>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                            <div>
+                                <p class="font-semibold">Email Notifications</p>
+                                <p class="text-sm text-gray-600">Receive booking confirmations and updates</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" checked class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-purple-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                            <div>
+                                <p class="font-semibold">SMS Notifications</p>
+                                <p class="text-sm text-gray-600">Get travel updates via SMS</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" checked class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-purple-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                            <div>
+                                <p class="font-semibold">Promotional Emails</p>
+                                <p class="text-sm text-gray-600">Receive offers and deals</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-purple-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Danger Zone -->
+                <div class="bg-red-50 border-2 border-red-200 rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-red-800 mb-4">Danger Zone</h3>
+                    <p class="text-red-700 mb-4">Once you delete your account, there is no going back. Please be certain.</p>
+                    <button onclick="confirmDelete()" class="px-6 py-3 bg-red-600 text-white rounded-lg font-bold hover:bg-red-700 transition">
+                        <i class="fas fa-trash-alt mr-2"></i>Delete Account
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="database.js"></script>
+    <script>
+        requireAuth();
+        const user = getCurrentUser() || { userId: '' };
+
+        function getLatestUserDetails() {
+            return getUserDetails(user.userId) || {
+                userName: 'Traveler',
+                userEmail: '',
+                userPhone: '',
+                registeredDate: new Date().toISOString()
+            };
+        }
+
+        // Display user info
+        function loadUserProfile() {
+            const userDetails = getLatestUserDetails();
+            const names = userDetails.userName.split(' ');
+            const initials = names.map(n => n[0]).join('');
+            
+            document.getElementById('initials').textContent = initials;
+            document.getElementById('userName').textContent = userDetails.userName;
+            document.getElementById('userEmail').textContent = userDetails.userEmail;
+            
+            document.getElementById('firstName').value = userDetails.firstName || names[0];
+            document.getElementById('lastName').value = userDetails.lastName || names.slice(1).join(' ');
+            document.getElementById('email').value = userDetails.userEmail;
+            document.getElementById('phone').value = userDetails.userPhone || '';
+            document.getElementById('dob').value = userDetails.dateOfBirth || '';
+            document.getElementById('gender').value = userDetails.gender || 'Male';
+
+            // Stats
+            const stats = getUserStats(user.userId);
+            document.getElementById('totalBookings').textContent = stats.totalBookings;
+            document.getElementById('totalSpent').textContent = '₹' + stats.totalSpent.toLocaleString();
+            
+            const memberDate = new Date(userDetails.registeredDate);
+            document.getElementById('memberSince').textContent = memberDate.toLocaleDateString('en-IN', {
+                day: 'numeric', month: 'long', year: 'numeric'
+            });
+        }
+
+        // Edit profile
+        document.getElementById('editProfileBtn').addEventListener('click', function() {
+            document.querySelectorAll('#profileForm input:not(#email), #profileForm select').forEach(el => {
+                el.disabled = false;
+                el.classList.remove('bg-gray-50');
+            });
+            document.getElementById('actionButtons').style.display = 'flex';
+            this.style.display = 'none';
+        });
+
+        // Cancel edit
+        document.getElementById('cancelBtn').addEventListener('click', function() {
+            document.querySelectorAll('#profileForm input:not(#email), #profileForm select').forEach(el => {
+                el.disabled = true;
+                el.classList.add('bg-gray-50');
+            });
+            document.getElementById('actionButtons').style.display = 'none';
+            document.getElementById('editProfileBtn').style.display = 'inline-block';
+            loadUserProfile();
+        });
+
+        // Save profile
+        document.getElementById('profileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const dob = document.getElementById('dob').value.trim();
+            const gender = document.getElementById('gender').value.trim();
+            
+            const updates = {
+                firstName: firstName,
+                lastName: lastName,
+                userName: `${firstName} ${lastName}`.trim(),
+                userPhone: phone,
+                dateOfBirth: dob,
+                gender: gender
+            };
+
+            const result = updateUserProfile(user.userId, updates);
+            
+            if (result.success) {
+                alert('Profile updated successfully!');
+                document.querySelectorAll('#profileForm input:not(#email), #profileForm select').forEach(el => {
+                    el.disabled = true;
+                    el.classList.add('bg-gray-50');
+                });
+                document.getElementById('actionButtons').style.display = 'none';
+                document.getElementById('editProfileBtn').style.display = 'inline-block';
+                
+                // Update session
+                const session = getCurrentUser();
+                session.userName = updates.userName;
+                localStorage.setItem('travelhub_session', JSON.stringify(session));
+                
+                loadUserProfile();
+            } else {
+                alert('Error: ' + result.message);
+            }
+        });
+
+        // Change password
+        document.getElementById('passwordForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                alert('Please fill all password fields');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                alert('New passwords do not match');
+                return;
+            }
+
+            const validation = validatePassword(newPassword);
+            if (!validation.isValid) {
+                alert(validation.message);
+                return;
+            }
+
+            const result = changePassword(user.userId, currentPassword, newPassword);
+            
+            if (result.success) {
+                alert('Password changed successfully!');
+                this.reset();
+            } else {
+                alert('Error: ' + result.message);
+            }
+        });
+
+        function bindPasswordToggle(toggleId, inputId, iconId) {
+            const toggle = document.getElementById(toggleId);
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (!toggle || !input || !icon) return;
+            toggle.addEventListener('click', function() {
+                const isHidden = input.type === 'password';
+                input.type = isHidden ? 'text' : 'password';
+                icon.classList.toggle('fa-eye', !isHidden);
+                icon.classList.toggle('fa-eye-slash', isHidden);
+            });
+        }
+
+        // Password strength
+        document.getElementById('newPassword').addEventListener('input', function() {
+            const validation = validatePassword(this.value);
+            const strengthBar = document.getElementById('passwordStrength');
+            
+            if (validation.strength <= 2) {
+                strengthBar.style.width = '33%';
+                strengthBar.style.backgroundColor = '#ef4444';
+            } else if (validation.strength === 3) {
+                strengthBar.style.width = '66%';
+                strengthBar.style.backgroundColor = '#f59e0b';
+            } else {
+                strengthBar.style.width = '100%';
+                strengthBar.style.backgroundColor = '#10b981';
+            }
+        });
+
+        // Delete account
+        function confirmDelete() {
+            if (confirm('Are you absolutely sure you want to delete your account? This action cannot be undone.')) {
+                if (confirm('This will delete all your bookings and personal data. Continue?')) {
+                    alert('Account deletion requested. Our team will process this within 24 hours.');
+                }
+            }
+        }
+
+        // Initialize
+        bindPasswordToggle('toggleCurrentPassword', 'currentPassword', 'currentPasswordEyeIcon');
+        bindPasswordToggle('toggleNewPassword', 'newPassword', 'newPasswordEyeIcon');
+        bindPasswordToggle('toggleConfirmPassword', 'confirmPassword', 'confirmPasswordEyeIcon');
+        loadUserProfile();
+    </script>
+</body>
+</html>
+
+
+

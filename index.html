@@ -1,0 +1,343 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelHub India - Your Journey Partner | Book Bus, Train & Flight Tickets</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .hero-gradient {
+            background: linear-gradient(135deg, #FF9933 0%, #FFFFFF 50%, #138808 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .feature-icon {
+            transition: transform 0.3s ease;
+        }
+        .feature-icon:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3"><span class="h-12 w-12 rounded-xl overflow-hidden ring-2 ring-orange-300 shadow-lg"><img src="https://res.cloudinary.com/dlsf5iyct/image/upload/v1771428505/ChatGPT_Image_Feb_18_2026_08_53_28_PM_asdfghjk_bmefnx.png" alt="TravelHub India logo" class="h-full w-full object-cover object-center scale-[1.35] transition-transform duration-300 hover:scale-[1.5]"></span><span class="text-2xl font-bold bg-gradient-to-r from-orange-500 to-green-600 text-transparent bg-clip-text">TravelHub India</span></div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#features" class="text-gray-700 hover:text-orange-500 transition">Features</a>
+                    <a href="#how-it-works" class="text-gray-700 hover:text-orange-500 transition">How It Works</a>
+                    <a href="#about" class="text-gray-700 hover:text-orange-500 transition">About</a>
+                    <a href="login.html" class="px-4 py-2 border border-orange-500 text-orange-500 rounded-lg hover:bg-orange-50 transition">Login</a>
+                    <a href="signup.html" class="px-6 py-2 bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-lg hover:shadow-lg transition">Sign Up</a>
+                </div>
+                <button id="mobileMenuBtn" class="md:hidden text-gray-700" aria-label="Toggle menu" aria-expanded="false">
+                    <i id="mobileMenuIcon" class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+            <div id="mobileMenu" class="hidden md:hidden mt-4 border-t pt-4">
+                <div class="flex flex-col gap-3">
+                    <a href="#features" class="text-gray-700 hover:text-orange-500 transition">Features</a>
+                    <a href="#how-it-works" class="text-gray-700 hover:text-orange-500 transition">How It Works</a>
+                    <a href="#about" class="text-gray-700 hover:text-orange-500 transition">About</a>
+                    <a href="login.html" class="text-gray-700 hover:text-orange-500 transition">Login</a>
+                    <a href="signup.html" class="text-gray-700 hover:text-orange-500 transition">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-gradient py-20">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-5xl md:text-6xl font-bold text-gray-800 mb-6">
+                Your Journey Starts Here
+            </h1>
+            <p class="text-xl text-gray-700 mb-8 max-w-2xl mx-auto">
+                Book bus, train, and flight tickets across India in seconds. 
+                Safe, secure, and hassle-free travel booking experience.
+            </p>
+            <div class="flex justify-center gap-4 flex-wrap">
+                <a href="signup.html" class="px-8 py-4 bg-white text-orange-600 rounded-lg font-bold shadow-lg hover:shadow-xl transition transform hover:-translate-y-1">
+                    <i class="fas fa-rocket mr-2"></i>
+                    Get Started Free
+                </a>
+                <a href="login.html" class="px-8 py-4 bg-gray-800 text-white rounded-lg font-bold shadow-lg hover:shadow-xl transition transform hover:-translate-y-1">
+                    <i class="fas fa-sign-in-alt mr-2"></i>
+                    Login Now
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="text-center p-6 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl text-white card-hover">
+                    <i class="fas fa-bus text-4xl mb-3"></i>
+                    <h3 class="text-3xl font-bold" id="statBusRoutes">5000+</h3>
+                    <p class="text-blue-100">Bus Routes</p>
+                </div>
+                <div class="text-center p-6 bg-gradient-to-br from-green-500 to-green-600 rounded-xl text-white card-hover">
+                    <i class="fas fa-train text-4xl mb-3"></i>
+                    <h3 class="text-3xl font-bold" id="statTrainRoutes">2000+</h3>
+                    <p class="text-green-100">Train Routes</p>
+                </div>
+                <div class="text-center p-6 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl text-white card-hover">
+                    <i class="fas fa-plane text-4xl mb-3"></i>
+                    <h3 class="text-3xl font-bold" id="statFlightRoutes">500+</h3>
+                    <p class="text-purple-100">Flight Routes</p>
+                </div>
+                <div class="text-center p-6 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl text-white card-hover">
+                    <i class="fas fa-users text-4xl mb-3"></i>
+                    <h3 class="text-3xl font-bold" id="statUsers">1M+</h3>
+                    <p class="text-orange-100">Happy Users</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Why Choose TravelHub India?</h2>
+                <p class="text-xl text-gray-600">Everything you need for a perfect journey</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="bg-white p-8 rounded-xl shadow-lg card-hover">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-6 feature-icon">
+                        <i class="fas fa-bolt text-blue-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Instant Booking</h3>
+                    <p class="text-gray-600">Book your tickets in under 60 seconds. No hassle, no waiting.</p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="bg-white p-8 rounded-xl shadow-lg card-hover">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-6 feature-icon">
+                        <i class="fas fa-shield-alt text-green-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">100% Secure</h3>
+                    <p class="text-gray-600">Your payment and personal data are protected with bank-level security.</p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="bg-white p-8 rounded-xl shadow-lg card-hover">
+                    <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mb-6 feature-icon">
+                        <i class="fas fa-rupee-sign text-purple-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Best Prices</h3>
+                    <p class="text-gray-600">Get the best deals and offers on every booking. Guaranteed.</p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="bg-white p-8 rounded-xl shadow-lg card-hover">
+                    <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mb-6 feature-icon">
+                        <i class="fas fa-headset text-orange-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">24/7 Support</h3>
+                    <p class="text-gray-600">Our dedicated team is always here to help you, anytime, anywhere.</p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="bg-white p-8 rounded-xl shadow-lg card-hover">
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-6 feature-icon">
+                        <i class="fas fa-undo text-red-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Easy Cancellation</h3>
+                    <p class="text-gray-600">Cancel or modify your bookings easily with instant refunds.</p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="bg-white p-8 rounded-xl shadow-lg card-hover">
+                    <div class="w-16 h-16 bg-pink-100 rounded-full flex items-center justify-center mb-6 feature-icon">
+                        <i class="fas fa-mobile-alt text-pink-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Mobile Friendly</h3>
+                    <p class="text-gray-600">Book on the go with our responsive design that works on all devices.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">How It Works</h2>
+                <p class="text-xl text-gray-600">Book your tickets in 3 simple steps</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Step 1 -->
+                <div class="text-center">
+                    <div class="w-24 h-24 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+                        <span class="text-white text-4xl font-bold">1</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Search</h3>
+                    <p class="text-gray-600">Enter your source, destination, and travel date to find available options.</p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="text-center">
+                    <div class="w-24 h-24 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+                        <span class="text-white text-4xl font-bold">2</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Select</h3>
+                    <p class="text-gray-600">Choose your preferred bus, train, or flight and select your seats.</p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="text-center">
+                    <div class="w-24 h-24 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+                        <span class="text-white text-4xl font-bold">3</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Book</h3>
+                    <p class="text-gray-600">Complete payment securely and get instant confirmation on your device.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">About TravelHub India</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    TravelHub India helps travelers book buses, trains, and flights across India with a fast, secure, and reliable experience.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-gray-50 p-8 rounded-xl shadow-md card-hover">
+                    <i class="fas fa-bullseye text-orange-500 text-3xl mb-4 feature-icon"></i>
+                    <h3 class="text-2xl font-bold mb-3">Our Mission</h3>
+                    <p class="text-gray-600">Make travel booking simple and transparent for everyone.</p>
+                </div>
+                <div class="bg-gray-50 p-8 rounded-xl shadow-md card-hover">
+                    <i class="fas fa-shield-alt text-green-600 text-3xl mb-4 feature-icon"></i>
+                    <h3 class="text-2xl font-bold mb-3">Our Promise</h3>
+                    <p class="text-gray-600">Secure booking flow with instant confirmations and support.</p>
+                </div>
+                <div class="bg-gray-50 p-8 rounded-xl shadow-md card-hover">
+                    <i class="fas fa-map-marked-alt text-blue-600 text-3xl mb-4 feature-icon"></i>
+                    <h3 class="text-2xl font-bold mb-3">Our Network</h3>
+                    <p class="text-gray-600">Coverage across major Indian cities for bus, train, and flight routes.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 bg-gradient-to-r from-orange-500 to-orange-600">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">Ready to Start Your Journey?</h2>
+            <p class="text-xl text-orange-100 mb-8">Join millions of travelers who trust TravelHub India</p>
+            <a href="signup.html" class="px-10 py-4 bg-white text-orange-600 rounded-lg font-bold text-lg shadow-lg hover:shadow-xl transition transform hover:-translate-y-1 inline-block">
+                <i class="fas fa-user-plus mr-2"></i>
+                Create Free Account
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4"><span class="h-12 w-12 rounded-xl overflow-hidden ring-2 ring-orange-300 shadow-lg"><img src="https://res.cloudinary.com/dlsf5iyct/image/upload/v1771428505/ChatGPT_Image_Feb_18_2026_08_53_28_PM_asdfghjk_bmefnx.png" alt="TravelHub India logo" class="h-full w-full object-cover object-center scale-[1.35] transition-transform duration-300 hover:scale-[1.5]"></span><span class="text-xl font-bold text-white">TravelHub India</span></div>
+                    <p class="text-gray-400">Your trusted travel partner for booking bus, train, and flight tickets across India.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#about" class="hover:text-white transition">About Us</a></li>
+                        <li><a href="contact.html" class="hover:text-white transition">Contact</a></li>
+                        <li><a href="careers.html" class="hover:text-white transition">Careers</a></li>
+                        <li><a href="blog.html" class="hover:text-white transition">Blog</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Support</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="help-center.html" class="hover:text-white transition">Help Center</a></li>
+                        <li><a href="terms.html" class="hover:text-white transition">Terms & Conditions</a></li>
+                        <li><a href="privacy.html" class="hover:text-white transition">Privacy Policy</a></li>
+                        <li><a href="refund-policy.html" class="hover:text-white transition">Refund Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Connect With Us</h4>
+                    <div class="flex space-x-4">
+                        <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-orange-500 transition">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="https://www.twitter.com" target="_blank" rel="noopener noreferrer" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-orange-500 transition">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-orange-500 transition">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-orange-500 transition">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                    <p class="text-gray-400 mt-4">
+                        <i class="fas fa-phone mr-2"></i>1800-123-4567
+                    </p>
+                    <p class="text-gray-400 mt-2">
+                        <i class="fas fa-envelope mr-2"></i>support@travelhub.in
+                    </p>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 text-center text-gray-400">
+                <p>&copy; 2026 TravelHub India. All rights reserved. Made with <i class="fas fa-heart text-red-500"></i> in India</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="auth.js"></script>
+    <script src="database.js"></script>
+    <script>
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const mobileMenuIcon = document.getElementById('mobileMenuIcon');
+
+        mobileMenuBtn.addEventListener('click', function() {
+            const isHidden = mobileMenu.classList.contains('hidden');
+            mobileMenu.classList.toggle('hidden');
+            mobileMenuBtn.setAttribute('aria-expanded', String(isHidden));
+            mobileMenuIcon.classList.toggle('fa-bars', !isHidden);
+            mobileMenuIcon.classList.toggle('fa-xmark', isHidden);
+        });
+
+        const health = typeof getPlatformHealth === 'function' ? getPlatformHealth() : null;
+        if (health) {
+            document.getElementById('statBusRoutes').textContent = `${health.inventory.buses}+`;
+            document.getElementById('statTrainRoutes').textContent = `${health.inventory.trains}+`;
+            document.getElementById('statFlightRoutes').textContent = `${health.inventory.flights}+`;
+            document.getElementById('statUsers').textContent = `${health.users.customers}+`;
+        }
+    </script>
+</body>
+</html>
+
+
+
+

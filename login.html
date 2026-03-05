@@ -1,0 +1,293 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - TravelHub India</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .bg-pattern {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="bg-pattern min-h-screen flex items-center justify-center p-4">
+
+    <!-- Login Container -->
+    <div class="w-full max-w-md">
+        
+        <!-- Logo and Title -->
+        <div class="text-center mb-8">
+            <div class="mb-4"><span class="w-20 h-20 rounded-2xl overflow-hidden mx-auto ring-4 ring-white/40 shadow-2xl block"><img src="https://res.cloudinary.com/dlsf5iyct/image/upload/v1771428505/ChatGPT_Image_Feb_18_2026_08_53_28_PM_asdfghjk_bmefnx.png" alt="TravelHub India logo" class="h-full w-full object-cover object-center scale-[1.35] transition-transform duration-300 hover:scale-[1.5]"></span><p class="text-3xl font-bold text-white mt-3">TravelHub India</p></div>
+            <h1 class="text-4xl font-bold text-white mb-2">Welcome Back!</h1>
+            <p class="text-gray-200">Login to continue your journey</p>
+        </div>
+
+        <!-- Login Card -->
+        <div class="glass-effect rounded-2xl shadow-2xl p-8">
+            
+            <!-- Success/Error Messages -->
+            <div id="alertBox" class="hidden mb-6 p-4 rounded-lg">
+                <p id="alertMessage" class="text-sm font-medium"></p>
+            </div>
+
+            <form id="loginForm">
+                <!-- Email Input -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-medium mb-2">
+                        <i class="fas fa-envelope mr-2"></i>Email Address
+                    </label>
+                    <input 
+                        type="email" 
+                        id="emailInput"
+                        placeholder="Enter your email"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
+                        required
+                    >
+                    <p id="emailError" class="text-red-500 text-xs mt-1 hidden"></p>
+                </div>
+
+                <!-- Password Input -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-medium mb-2">
+                        <i class="fas fa-lock mr-2"></i>Password
+                    </label>
+                    <div class="relative">
+                        <input 
+                            type="password" 
+                            id="passwordInput"
+                            placeholder="Enter your password"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
+                            required
+                        >
+                        <button 
+                            type="button" 
+                            id="togglePassword"
+                            class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                        >
+                            <i class="fas fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                    <p id="passwordError" class="text-red-500 text-xs mt-1 hidden"></p>
+                </div>
+
+                <!-- Remember Me & Forgot Password -->
+                <div class="flex items-center justify-between mb-6">
+                    <label class="flex items-center">
+                        <input type="checkbox" id="rememberMe" class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500">
+                        <span class="ml-2 text-sm text-gray-700">Remember me</span>
+                    </label>
+                    <a href="reset-password.html" class="text-sm text-purple-600 hover:text-purple-700 font-medium">
+                        Forgot Password?
+                    </a>
+                </div>
+
+                <!-- Login Button -->
+                <button 
+                    type="submit" 
+                    id="loginBtn"
+                    class="w-full bg-gradient-to-r from-purple-600 to-purple-700 text-white py-3 rounded-lg font-bold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition duration-200"
+                >
+                    <i class="fas fa-sign-in-alt mr-2"></i>
+                    <span id="btnText">Login</span>
+                    <i class="fas fa-spinner fa-spin ml-2 hidden" id="btnSpinner"></i>
+                </button>
+            </form>
+
+            <!-- Sign Up Link -->
+            <p class="text-center text-sm text-gray-600">
+                Don't have an account? 
+                <a href="signup.html" class="text-purple-600 hover:text-purple-700 font-bold">Sign Up</a>
+            </p>
+
+            <!-- Back to Home -->
+            <div class="mt-6 text-center">
+                <a href="index.html" class="inline-flex items-center text-orange-600 font-semibold hover:text-orange-700 transition">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Home
+                </a>
+            </div>
+        </div>
+
+    <script src="auth.js"></script>
+    <script src="database.js"></script>
+    <script>
+        // DOM Elements
+        const loginForm = document.getElementById('loginForm');
+        const emailInput = document.getElementById('emailInput');
+        const passwordInput = document.getElementById('passwordInput');
+        const loginBtn = document.getElementById('loginBtn');
+        const btnText = document.getElementById('btnText');
+        const btnSpinner = document.getElementById('btnSpinner');
+        const togglePassword = document.getElementById('togglePassword');
+        const eyeIcon = document.getElementById('eyeIcon');
+        const alertBox = document.getElementById('alertBox');
+        const alertMessage = document.getElementById('alertMessage');
+        const emailError = document.getElementById('emailError');
+        const passwordError = document.getElementById('passwordError');
+        const rememberMe = document.getElementById('rememberMe');
+
+        // Check if already logged in
+        if (isLoggedIn()) {
+            const user = getCurrentUser();
+            if (user.role === 'admin') {
+                window.location.href = 'admin.html';
+            } else {
+                window.location.href = 'home.html';
+            }
+        }
+
+        // Load saved email if remember me was checked
+        const savedEmail = localStorage.getItem('rememberedEmail');
+        if (savedEmail) {
+            emailInput.value = savedEmail;
+            rememberMe.checked = true;
+        }
+
+        // Toggle Password Visibility
+        togglePassword.addEventListener('click', function() {
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            }
+        });
+
+        // Show Alert
+        function showAlert(message, type) {
+            alertBox.classList.remove('hidden', 'bg-red-100', 'bg-green-100', 'text-red-700', 'text-green-700');
+            
+            if (type === 'error') {
+                alertBox.classList.add('bg-red-100', 'text-red-700');
+            } else {
+                alertBox.classList.add('bg-green-100', 'text-green-700');
+            }
+            
+            alertMessage.textContent = message;
+            
+            setTimeout(() => {
+                alertBox.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Show Field Error
+        function showError(element, message) {
+            element.textContent = message;
+            element.classList.remove('hidden');
+            element.previousElementSibling.classList.add('border-red-500');
+        }
+
+        // Clear Field Error
+        function clearError(element) {
+            element.classList.add('hidden');
+            element.previousElementSibling.classList.remove('border-red-500');
+        }
+
+        // Real-time Email Validation
+        emailInput.addEventListener('blur', function() {
+            this.value = this.value.trim();
+            const validation = validateEmail(this.value);
+            if (!validation.isValid && this.value) {
+                showError(emailError, validation.message);
+            } else {
+                clearError(emailError);
+            }
+        });
+
+        emailInput.addEventListener('input', function() {
+            if (emailError.textContent) {
+                clearError(emailError);
+            }
+        });
+
+        // Form Submit
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Clear previous errors
+            clearError(emailError);
+            clearError(passwordError);
+            alertBox.classList.add('hidden');
+            
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+            
+            // Validate
+            let isValid = true;
+            
+            const emailValidation = validateEmail(email);
+            if (!emailValidation.isValid) {
+                showError(emailError, emailValidation.message);
+                isValid = false;
+            }
+            
+            if (!password) {
+                showError(passwordError, 'Password is required');
+                isValid = false;
+            }
+            
+            if (!isValid) return;
+            
+            // Show loading
+            btnText.textContent = 'Logging in...';
+            btnSpinner.classList.remove('hidden');
+            loginBtn.disabled = true;
+            
+            // Simulate API delay
+            setTimeout(() => {
+                const result = loginUser(email, password);
+                
+                // Reset button
+                btnText.textContent = 'Login';
+                btnSpinner.classList.add('hidden');
+                loginBtn.disabled = false;
+                
+                if (result.success) {
+                    // Handle remember me
+                    if (rememberMe.checked) {
+                        localStorage.setItem('rememberedEmail', email);
+                    } else {
+                        localStorage.removeItem('rememberedEmail');
+                    }
+                    
+                    showAlert('Login successful! Redirecting...', 'success');
+                    
+                    // Redirect after short delay
+                    setTimeout(() => {
+                        const pending = localStorage.getItem('travelhub_post_auth_redirect');
+                        if (pending) {
+                            localStorage.removeItem('travelhub_post_auth_redirect');
+                            window.location.href = pending;
+                            return;
+                        }
+                        window.location.href = result.redirect;
+                    }, 1000);
+                } else {
+                    showAlert(result.message, 'error');
+                }
+            }, 1000);
+        });
+
+        // Enter key support
+        passwordInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                loginForm.dispatchEvent(new Event('submit'));
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+

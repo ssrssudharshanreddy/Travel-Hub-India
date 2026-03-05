@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - TravelHub India</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    body { font-family: "Poppins", sans-serif; background: linear-gradient(180deg,#fef3e2 0%,#fdf7ef 45%,#e8f5e9 100%); }
+    .tab-btn { border: none; background: transparent; color: #6b7280; }
+    .tab-btn.active { color: #ea580c; font-weight: 700; background: #fff7ed; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .status { padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .ok { background: #dcfce7; color: #166534; }
+    .low { background: #fef9c3; color: #854d0e; }
+    .full { background: #fee2e2; color: #991b1b; }
+    .modal { display:none; position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,.45); align-items:flex-start; justify-content:center; padding:16px; overflow-y:auto; }
+    .modal.active { display:flex; }
+    .card-grad { background: linear-gradient(135deg,#667eea 0%,#764ba2 100%); }
+    .card-grad-2 { background: linear-gradient(135deg,#43cea2 0%,#185a9d 100%); }
+    .card-grad-3 { background: linear-gradient(135deg,#f093fb 0%,#f5576c 100%); }
+    .card-grad-4 { background: linear-gradient(135deg,#fa709a 0%,#fee140 100%); color: #111827; }
+    .chakra-icon { width: 42px; height: 42px; color: #1d4ed8; animation: spin360 8s linear infinite; transform-origin: center; flex-shrink: 0; }
+    @keyframes spin360 { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .ist-chip {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+      border: 1px solid #fdba74; background: #f0fdf4; color: #374151; font-size: 14px; font-weight: 600; line-height: 1;
+    }
+  </style>
+</head>
+<body class="p-4 sm:p-6 lg:p-8">
+  <div class="max-w-7xl mx-auto space-y-6">
+    <header class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+      <div class="h-2 bg-gradient-to-r from-orange-500 via-white to-green-600"></div>
+      <div class="p-6 sm:p-8 flex flex-col md:flex-row gap-5 md:items-center md:justify-between">
+        <div class="space-y-3">
+          <h1 class="text-3xl font-bold flex items-center gap-3">
+            <span class="h-12 w-12 rounded-xl overflow-hidden ring-2 ring-orange-300 shadow-lg"><img src="https://res.cloudinary.com/dlsf5iyct/image/upload/v1771428505/ChatGPT_Image_Feb_18_2026_08_53_28_PM_asdfghjk_bmefnx.png" alt="TravelHub India logo" class="h-full w-full object-cover object-center scale-[1.35] transition-transform duration-300 hover:scale-[1.5]"></span>
+            <span><span class="text-orange-600">Admin</span> <span class="text-gray-800">Panel</span></span>
+          </h1>
+          <p class="text-gray-500 text-sm"><i class="fas fa-cogs text-orange-500"></i> TravelHub Operations Console</p>
+          <div class="ist-chip">
+            <span class="text-green-700"><i class="fas fa-circle text-[9px] mr-1"></i>IST Live</span>
+            <span class="text-gray-400">|</span>
+            <i class="fas fa-calendar-day text-orange-500"></i>
+            <span id="istDate">--</span>
+            <span class="text-gray-400">|</span>
+            <i class="fas fa-clock text-green-600"></i>
+            <span id="istTime">--:--:--</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-blue-700 to-cyan-500 text-white text-3xl font-bold flex items-center justify-center shadow-lg">AD</div>
+          <div class="text-right">
+            <p class="text-xs text-gray-500">Administrator</p>
+            <p id="adminName" class="font-bold text-lg text-gray-800">Admin</p>
+          </div>
+          <button id="logoutBtn" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-xl font-semibold">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="bg-white rounded-2xl shadow p-2">
+      <div class="flex flex-wrap gap-2">
+        <button class="tab-btn active px-5 py-3 rounded-xl" data-tab="buses"><i class="fas fa-bus mr-2"></i>Buses</button>
+        <button class="tab-btn px-5 py-3 rounded-xl" data-tab="trains"><i class="fas fa-train mr-2"></i>Trains</button>
+        <button class="tab-btn px-5 py-3 rounded-xl" data-tab="flights"><i class="fas fa-plane mr-2"></i>Flights</button>
+        <button class="tab-btn px-5 py-3 rounded-xl" data-tab="users"><i class="fas fa-users mr-2"></i>Users</button>
+        <button class="tab-btn px-5 py-3 rounded-xl" data-tab="dashboard"><i class="fas fa-chart-line mr-2"></i>Dashboard</button>
+      </div>
+    </div>
+    <section id="buses-section" class="section active space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-white">
+        <div class="card-grad rounded-2xl p-4"><p class="text-sm">Total Buses</p><p id="busCount" class="text-3xl font-bold">0</p></div>
+        <div class="card-grad-2 rounded-2xl p-4"><p class="text-sm">Available Seats</p><p id="busSeats" class="text-3xl font-bold">0</p></div>
+        <div class="card-grad-3 rounded-2xl p-4"><p class="text-sm">Revenue</p><p id="busRevenue" class="text-3xl font-bold">₹0</p></div>
+      </div>
+      <div class="bg-white rounded-2xl shadow p-5">
+        <div class="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between mb-4">
+          <h2 class="text-xl font-bold text-gray-800">Bus Management</h2>
+          <div class="flex gap-2">
+            <button onclick="downloadPDF('bus')" class="px-4 py-2 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition"><i class="fas fa-file-pdf mr-1"></i>Download PDF</button>
+            <button class="add-btn px-4 py-2 bg-orange-600 text-white rounded-xl font-semibold" data-type="bus">Add Bus</button>
+            <button class="bulk-btn px-4 py-2 bg-purple-600 text-white rounded-xl font-semibold" data-type="bus"><i class="fas fa-file-import mr-1"></i>Bulk Import</button>
+          </div>
+        </div>
+        <input id="busSearch" class="w-full px-4 py-3 border rounded-xl mb-4" placeholder="Search buses...">
+        <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-orange-600 text-white"><tr><th class="p-3 text-left">Number</th><th class="p-3 text-left">Operator</th><th class="p-3 text-left">Route</th><th class="p-3 text-left">Category</th><th class="p-3 text-left">Date</th><th class="p-3 text-left">Price</th><th class="p-3 text-left">Seats</th><th class="p-3 text-left">Status</th><th class="p-3 text-left">Actions</th></tr></thead><tbody id="busTable"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="trains-section" class="section space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-white">
+        <div class="card-grad rounded-2xl p-4"><p class="text-sm">Total Trains</p><p id="trainCount" class="text-3xl font-bold">0</p></div>
+        <div class="card-grad-2 rounded-2xl p-4"><p class="text-sm">Available Seats</p><p id="trainSeats" class="text-3xl font-bold">0</p></div>
+        <div class="card-grad-3 rounded-2xl p-4"><p class="text-sm">Revenue</p><p id="trainRevenue" class="text-3xl font-bold">₹0</p></div>
+      </div>
+      <div class="bg-white rounded-2xl shadow p-5">
+        <div class="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between mb-4">
+          <h2 class="text-xl font-bold text-gray-800">Train Management</h2>
+          <div class="flex gap-2">
+            <button onclick="downloadPDF('train')" class="px-4 py-2 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition"><i class="fas fa-file-pdf mr-1"></i>Download PDF</button>
+            <button class="add-btn px-4 py-2 bg-orange-600 text-white rounded-xl font-semibold" data-type="train">Add Train</button>
+            <button class="bulk-btn px-4 py-2 bg-purple-600 text-white rounded-xl font-semibold" data-type="train"><i class="fas fa-file-import mr-1"></i>Bulk Import</button>
+          </div>
+        </div>
+        <input id="trainSearch" class="w-full px-4 py-3 border rounded-xl mb-4" placeholder="Search trains...">
+        <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-orange-600 text-white"><tr><th class="p-3 text-left">Number</th><th class="p-3 text-left">Name</th><th class="p-3 text-left">Route</th><th class="p-3 text-left">Classes / Availability</th><th class="p-3 text-left">Date</th><th class="p-3 text-left">Base Price</th><th class="p-3 text-left">Seats</th><th class="p-3 text-left">Status</th><th class="p-3 text-left">Actions</th></tr></thead><tbody id="trainTable"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="flights-section" class="section space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-white">
+        <div class="card-grad rounded-2xl p-4"><p class="text-sm">Total Flights</p><p id="flightCount" class="text-3xl font-bold">0</p></div>
+        <div class="card-grad-2 rounded-2xl p-4"><p class="text-sm">Available Seats</p><p id="flightSeats" class="text-3xl font-bold">0</p></div>
+        <div class="card-grad-3 rounded-2xl p-4"><p class="text-sm">Revenue</p><p id="flightRevenue" class="text-3xl font-bold">₹0</p></div>
+      </div>
+      <div class="bg-white rounded-2xl shadow p-5">
+        <div class="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between mb-4">
+          <h2 class="text-xl font-bold text-gray-800">Flight Management</h2>
+          <div class="flex gap-2">
+            <button onclick="downloadPDF('flight')" class="px-4 py-2 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition"><i class="fas fa-file-pdf mr-1"></i>Download PDF</button>
+            <button class="add-btn px-4 py-2 bg-orange-600 text-white rounded-xl font-semibold" data-type="flight">Add Flight</button>
+            <button class="bulk-btn px-4 py-2 bg-purple-600 text-white rounded-xl font-semibold" data-type="flight"><i class="fas fa-file-import mr-1"></i>Bulk Import</button>
+          </div>
+        </div>
+        <input id="flightSearch" class="w-full px-4 py-3 border rounded-xl mb-4" placeholder="Search flights...">
+        <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-orange-600 text-white"><tr><th class="p-3 text-left">Number</th><th class="p-3 text-left">Airline</th><th class="p-3 text-left">Route</th><th class="p-3 text-left">Cabins / Availability</th><th class="p-3 text-left">Date</th><th class="p-3 text-left">Base Price</th><th class="p-3 text-left">Seats</th><th class="p-3 text-left">Status</th><th class="p-3 text-left">Actions</th></tr></thead><tbody id="flightTable"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="users-section" class="section">
+      <div class="bg-white rounded-2xl shadow p-5">
+        <div class="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between mb-4">
+          <h2 class="text-xl font-bold text-gray-800">Users</h2>
+          <div class="flex items-center gap-3">
+            <button onclick="downloadPDF('users')" class="px-4 py-2 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition"><i class="fas fa-file-pdf mr-1"></i>Download PDF</button>
+            <p class="text-sm text-gray-600">Total: <span id="userCount" class="font-bold text-orange-600">0</span></p>
+          </div>
+        </div>
+        <input id="userSearch" class="w-full px-4 py-3 border rounded-xl mb-4" placeholder="Search users...">
+        <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-orange-600 text-white"><tr><th class="p-3 text-left">Name</th><th class="p-3 text-left">Email</th><th class="p-3 text-left">Role</th><th class="p-3 text-left">Bookings</th><th class="p-3 text-left">Action</th></tr></thead><tbody id="userTable"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="dashboard-section" class="section">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl shadow p-5 space-y-3">
+          <h3 class="font-bold text-gray-800">Platform Stats</h3>
+          <div class="flex justify-between p-3 bg-blue-50 rounded"><span>Buses</span><b id="dBuses">0</b></div>
+          <div class="flex justify-between p-3 bg-green-50 rounded"><span>Trains</span><b id="dTrains">0</b></div>
+          <div class="flex justify-between p-3 bg-purple-50 rounded"><span>Flights</span><b id="dFlights">0</b></div>
+          <div class="flex justify-between p-3 bg-orange-50 rounded"><span>Users</span><b id="dUsers">0</b></div>
+          <div class="flex justify-between p-3 bg-emerald-100 rounded"><span>Revenue</span><b id="dRevenue">₹0</b></div>
+          <div class="flex justify-between p-3 bg-red-50 rounded"><span>Failed Logins (24h)</span><b id="dFailed">0</b></div>
+        </div>
+        <div class="bg-white rounded-2xl shadow p-5 space-y-3">
+          <h3 class="font-bold text-gray-800">System</h3>
+          <div class="flex justify-between p-3 bg-gray-50 rounded"><span>Status</span><b class="text-green-700">Active</b></div>
+          <div class="flex justify-between p-3 bg-gray-50 rounded"><span>Last Backup</span><b id="lastBackup">Never</b></div>
+          <div class="flex justify-between p-3 bg-gray-50 rounded"><span>Storage</span><b id="storageUsed">0 KB</b></div>
+          <button id="exportBtn" class="w-full py-3 bg-blue-600 text-white rounded-xl font-semibold">Export Snapshot</button>
+          <button id="backupBtn" class="w-full py-3 bg-green-600 text-white rounded-xl font-semibold">Backup</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5">
+        <div class="bg-white rounded-2xl shadow p-5"><h3 class="font-bold text-gray-800 mb-3">Top Routes</h3><div id="topRoutes" class="space-y-2 text-sm text-gray-700"></div></div>
+        <div class="bg-white rounded-2xl shadow p-5"><h3 class="font-bold text-gray-800 mb-3">Security Activity</h3><div class="text-sm mb-3">Failed logins (24h): <b id="failedLogins24h">0</b></div><div id="securityFeed" class="space-y-2 text-xs text-gray-600 max-h-56 overflow-auto"></div></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="editorModal" class="modal">
+    <div class="bg-white rounded-2xl w-full max-w-4xl shadow-2xl max-h-[calc(100vh-2rem)] flex flex-col my-auto">
+      <div class="p-4 border-b flex items-center justify-between">
+        <h3 id="modalTitle" class="text-xl font-bold">Add Vehicle</h3>
+        <button id="closeModal" class="text-xl text-gray-500"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="vehicleForm" class="p-4 overflow-y-auto">
+        <input type="hidden" id="vType"><input type="hidden" id="vId">
+        <div id="formFields" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div class="mt-4 flex gap-3">
+          <button class="flex-1 py-3 rounded-xl bg-orange-600 text-white font-semibold" type="submit">Save</button>
+          <button class="flex-1 py-3 rounded-xl bg-gray-200 font-semibold" type="button" id="cancelModal">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <!-- Bulk Import Modal -->
+  <div id="bulkModal" class="modal">
+    <div class="bg-white rounded-2xl w-full max-w-4xl shadow-2xl max-h-[calc(100vh-2rem)] flex flex-col my-auto">
+      <div class="p-5 border-b flex items-center justify-between bg-purple-600 rounded-t-2xl">
+        <div>
+          <h3 id="bulkModalTitle" class="text-xl font-bold text-white">Bulk Import Vehicles</h3>
+          <p class="text-purple-100 text-sm mt-0.5">Upload CSV or paste JSON to add many vehicles at once</p>
+        </div>
+        <button id="closeBulkModal" class="text-white text-2xl hover:text-purple-200"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-5">
+
+        <!-- Import mode tabs -->
+        <div class="flex gap-3 bg-gray-100 p-1 rounded-xl w-fit">
+          <button id="tabCSV" class="bulk-tab-btn px-5 py-2 rounded-lg bg-white text-purple-700 font-semibold shadow text-sm" onclick="switchBulkTab('csv')"><i class="fas fa-file-csv mr-1"></i>CSV Upload</button>
+          <button id="tabJSON" class="bulk-tab-btn px-5 py-2 rounded-lg text-gray-500 font-semibold text-sm" onclick="switchBulkTab('json')"><i class="fas fa-code mr-1"></i>JSON Paste</button>
+          <button id="tabTemplate" class="bulk-tab-btn px-5 py-2 rounded-lg text-gray-500 font-semibold text-sm" onclick="switchBulkTab('template')"><i class="fas fa-download mr-1"></i>Download Template</button>
+        </div>
+
+        <!-- CSV tab -->
+        <div id="bulkCSVTab">
+          <div id="csvDropZone" class="border-2 border-dashed border-purple-300 rounded-xl p-10 text-center cursor-pointer hover:bg-purple-50 transition" onclick="document.getElementById('csvFileInput').click()">
+            <i class="fas fa-cloud-upload-alt text-4xl text-purple-400 mb-3"></i>
+            <p class="text-gray-600 font-semibold">Click or drag & drop your CSV file here</p>
+            <p class="text-sm text-gray-400 mt-1">One row per vehicle. Header row required.</p>
+          </div>
+          <input type="file" id="csvFileInput" accept=".csv" class="hidden">
+          <div id="csvFileName" class="hidden mt-3 flex items-center gap-2 text-sm text-purple-700 font-semibold"><i class="fas fa-file-csv"></i><span id="csvFileNameText"></span></div>
+        </div>
+
+        <!-- JSON tab -->
+        <div id="bulkJSONTab" class="hidden">
+          <textarea id="jsonInput" rows="10" placeholder='Paste a JSON array of vehicle objects here...&#10;&#10;Example:&#10;[&#10;  { "number":"BUS001","operator":"Express Travels","from":"Mumbai","to":"Pune","category":"AC Sleeper","capacity":40,"price":500,"distance":150,"date":"2026-03-15","startTime":"08:00","endTime":"12:30" }&#10;]' class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 font-mono text-sm focus:border-purple-400 outline-none resize-none"></textarea>
+        </div>
+
+        <!-- Template tab -->
+        <div id="bulkTemplateTab" class="hidden space-y-4">
+          <p class="text-gray-600 text-sm">Download a pre-filled template CSV for your vehicle type and fill in your data.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button onclick="downloadTemplate('bus')" class="flex flex-col items-center gap-2 p-5 border-2 border-orange-200 rounded-xl hover:bg-orange-50 transition">
+              <i class="fas fa-bus text-3xl text-orange-500"></i>
+              <span class="font-semibold text-gray-700">Bus Template</span>
+              <span class="text-xs text-gray-400">CSV with sample bus data</span>
+            </button>
+            <button onclick="downloadTemplate('train')" class="flex flex-col items-center gap-2 p-5 border-2 border-blue-200 rounded-xl hover:bg-blue-50 transition">
+              <i class="fas fa-train text-3xl text-blue-500"></i>
+              <span class="font-semibold text-gray-700">Train Template</span>
+              <span class="text-xs text-gray-400">CSV with sample train data</span>
+            </button>
+            <button onclick="downloadTemplate('flight')" class="flex flex-col items-center gap-2 p-5 border-2 border-purple-200 rounded-xl hover:bg-purple-50 transition">
+              <i class="fas fa-plane text-3xl text-purple-500"></i>
+              <span class="font-semibold text-gray-700">Flight Template</span>
+              <span class="text-xs text-gray-400">CSV with sample flight data</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Preview area -->
+        <div id="bulkPreview" class="hidden">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-bold text-gray-800">Preview — <span id="previewCount">0</span> records</h4>
+            <div class="flex gap-2">
+              <span id="previewValid" class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-semibold"></span>
+              <span id="previewErrors" class="hidden px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm font-semibold"></span>
+            </div>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-gray-200 max-h-56">
+            <table class="w-full text-xs">
+              <thead class="bg-purple-600 text-white sticky top-0">
+                <tr id="previewHead"></tr>
+              </thead>
+              <tbody id="previewBody"></tbody>
+            </table>
+          </div>
+          <div id="previewErrorList" class="hidden mt-3 p-3 bg-red-50 rounded-xl text-xs text-red-700 space-y-1 max-h-28 overflow-auto"></div>
+        </div>
+
+        <!-- Alert -->
+        <div id="bulkAlert" class="hidden p-4 rounded-xl text-sm font-semibold"></div>
+
+        <!-- Actions -->
+        <div class="flex gap-3 pt-2 border-t">
+          <button id="bulkParseBtn" onclick="parseBulkInput()" class="px-6 py-3 bg-gray-700 text-white rounded-xl font-semibold hover:bg-gray-800 transition"><i class="fas fa-eye mr-2"></i>Preview</button>
+          <button id="bulkImportBtn" onclick="confirmBulkImport()" class="px-8 py-3 bg-purple-600 text-white rounded-xl font-semibold hover:bg-purple-700 transition disabled:opacity-50 disabled:cursor-not-allowed"><i class="fas fa-plus-circle mr-2"></i>Import All</button>
+          <button onclick="closeBulkModal()" class="px-6 py-3 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300 transition ml-auto">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script src="database.js"></script>
+  <script>
+    // === BULK IMPORT LOGIC ===
+    let bulkType = 'bus';
+    let bulkParsed = [];
+
+    function openBulkModal(type) {
+      bulkType = type;
+      bulkParsed = [];
+      const typeLabel = type.charAt(0).toUpperCase() + type.slice(1);
+      document.getElementById('bulkModalTitle').textContent = `Bulk Import ${typeLabel}s`;
+      document.getElementById('bulkPreview').classList.add('hidden');
+      document.getElementById('bulkAlert').classList.add('hidden');
+      document.getElementById('jsonInput').value = '';
+      document.getElementById('csvFileInput').value = '';
+      document.getElementById('csvFileName').classList.add('hidden');
+      switchBulkTab('csv');
+      document.getElementById('bulkModal').classList.add('active');
+    }
+
+    function closeBulkModal() {
+      document.getElementById('bulkModal').classList.remove('active');
+    }
+
+    function switchBulkTab(tab) {
+      ['csv','json','template'].forEach(t => {
+        document.getElementById('bulkCSVTab').classList.toggle('hidden', t !== 'csv' || tab !== 'csv');
+        document.getElementById('bulkJSONTab').classList.toggle('hidden', t !== 'json' || tab !== 'json');
+        document.getElementById('bulkTemplateTab').classList.toggle('hidden', t !== 'template' || tab !== 'template');
+      });
+      document.getElementById('bulkCSVTab').classList.toggle('hidden', tab !== 'csv');
+      document.getElementById('bulkJSONTab').classList.toggle('hidden', tab !== 'json');
+      document.getElementById('bulkTemplateTab').classList.toggle('hidden', tab !== 'template');
+      document.querySelectorAll('.bulk-tab-btn').forEach((b,i) => {
+        const tabs = ['csv','json','template'];
+        const active = tabs[i] === tab;
+        b.className = active
+          ? 'bulk-tab-btn px-5 py-2 rounded-lg bg-white text-purple-700 font-semibold shadow text-sm'
+          : 'bulk-tab-btn px-5 py-2 rounded-lg text-gray-500 font-semibold text-sm';
+      });
+    }
+
+    // CSV parsing
+    function parseCSVText(text) {
+      const lines = text.trim().split('\n').filter(l => l.trim());
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+      return lines.slice(1).map(line => {
+        const vals = [];
+        let cur = '', inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') { inQ = !inQ; continue; }
+          if (ch === ',' && !inQ) { vals.push(cur.trim()); cur = ''; continue; }
+          cur += ch;
+        }
+        vals.push(cur.trim());
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = vals[i] !== undefined ? vals[i] : '');
+        return obj;
+      });
+    }
+
+    // Normalize a raw record object to match the db schema
+    function normalizeBulkRecord(raw, type) {
+      const errors = [];
+      const cap = parseInt(raw.capacity || 0);
+      const rec = {
+        id: `${type}_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,
+        number: String(raw.number || raw.Number || '').trim(),
+        from: String(raw.from || raw.From || '').trim(),
+        to: String(raw.to || raw.To || '').trim(),
+        category: String(raw.category || raw.Category || '').trim() || (type === 'bus' ? 'AC Sleeper' : type === 'train' ? 'Express' : 'Direct'),
+        capacity: isNaN(cap) || cap <= 0 ? 40 : cap,
+        price: Math.max(0, parseFloat(raw.price || raw.Price || 0)),
+        distance: Math.max(0, parseFloat(raw.distance || raw.Distance || 0)),
+        date: String(raw.date || raw.Date || new Date().toISOString().slice(0,10)).trim(),
+        startTime: String(raw.startTime || raw.start_time || raw['Start Time'] || '08:00').trim(),
+        endTime: String(raw.endTime || raw.end_time || raw['End Time'] || '12:00').trim(),
+        availableSeats: 0
+      };
+      if (!rec.number) errors.push('Missing vehicle number');
+      if (!rec.from) errors.push('Missing origin (from)');
+      if (!rec.to) errors.push('Missing destination (to)');
+
+      if (type === 'bus') {
+        rec.operator = String(raw.operator || raw.Operator || raw.name || raw.Name || '').trim() || 'Unknown Operator';
+        rec.availableSeats = rec.capacity;
+      }
+      if (type === 'train') {
+        rec.name = String(raw.name || raw.Name || raw.trainName || '').trim() || 'Express Train';
+        const classStr = String(raw.classCodes || raw.classes || 'SL,3A,2A').trim();
+        const classes = classStr.split(',').map(c => c.trim().toUpperCase()).filter(Boolean);
+        rec.classes = classes.length ? classes : ['SL','3A','2A'];
+        rec.classFares = {}; rec.classAvailability = {};
+        const fareStr = String(raw.classFares || raw.class_fares || '').trim();
+        const parsedFares = fareStr ? parseMap(fareStr, NaN) : {};
+        const perClass = Math.floor(rec.capacity / rec.classes.length);
+        rec.classes.forEach(c => {
+          const typed = Number(mapValue(parsedFares, c));
+          const factor = TRAIN_CLASS_FACTORS[c] || 1.5;
+          rec.classFares[c] = Number.isFinite(typed) && typed > 0 ? typed : Math.max(150, Math.round(rec.price * factor));
+          rec.classAvailability[c] = perClass;
+        });
+        rec.availableSeats = Object.values(rec.classAvailability).reduce((a,v)=>a+v,0);
+      }
+      if (type === 'flight') {
+        rec.airline = String(raw.airline || raw.Airline || raw.name || raw.Name || '').trim() || 'Unknown Airline';
+        rec.aircraftType = String(raw.aircraftType || raw.aircraft || 'A320').trim();
+        const cabinStr = String(raw.cabinCodes || raw.cabins || 'Economy,Business').trim();
+        const cabins = cabinStr.split(',').map(c => c.trim()).filter(Boolean);
+        rec.cabins = cabins.length ? cabins : ['Economy','Business'];
+        rec.cabinFares = {}; rec.cabinAvailability = {};
+        const fareStr = String(raw.cabinFares || raw.cabin_fares || '').trim();
+        const parsedFares = fareStr ? parseMap(fareStr, NaN) : {};
+        const perCabin = Math.floor(rec.capacity / rec.cabins.length);
+        rec.cabins.forEach(c => {
+          const typed = Number(mapValue(parsedFares, c));
+          const factor = FLIGHT_CABIN_FACTORS[c.toLowerCase()] || 1.3;
+          rec.cabinFares[c] = Number.isFinite(typed) && typed > 0 ? typed : Math.max(1200, Math.round(rec.price * factor));
+          rec.cabinAvailability[c] = perCabin;
+        });
+        rec.availableSeats = Object.values(rec.cabinAvailability).reduce((a,v)=>a+v,0);
+      }
+      return { rec, errors };
+    }
+
+    function showBulkPreview(records, errorMap) {
+      if (!records.length && !errorMap.length) {
+        document.getElementById('bulkPreview').classList.add('hidden');
+        return;
+      }
+      const valid = records.length;
+      const errCount = errorMap.length;
+      document.getElementById('previewCount').textContent = valid + errCount;
+      document.getElementById('previewValid').textContent = `${valid} valid`;
+      const errEl = document.getElementById('previewErrors');
+      errEl.classList.toggle('hidden', errCount === 0);
+      errEl.textContent = `${errCount} with errors`;
+
+      const cols = ['number', 'from', 'to', 'date', 'price', 'capacity'];
+      if (bulkType === 'bus') cols.splice(1, 0, 'operator');
+      if (bulkType === 'train') cols.splice(1, 0, 'name');
+      if (bulkType === 'flight') cols.splice(1, 0, 'airline');
+
+      document.getElementById('previewHead').innerHTML = cols.map(c => `<th class="p-2 text-left">${c}</th><th></th>`).join('').replace(/<th><\/th>/g,'') + '<th class="p-2">Status</th>';
+      document.getElementById('previewBody').innerHTML = records.map(r => `
+        <tr class="border-b hover:bg-purple-50">
+          ${cols.map(c => `<td class="p-2">${r[c] || '-'}</td>`).join('')}
+          <td class="p-2"><span class="text-green-600 font-bold">✓ OK</span></td>
+        </tr>
+      `).join('') + errorMap.map(e => `
+        <tr class="border-b bg-red-50">
+          ${cols.map(c => `<td class="p-2 text-red-500">${e.raw[c] || '-'}</td>`).join('')}
+          <td class="p-2"><span class="text-red-600 font-bold">✗ Error</span></td>
+        </tr>
+      `).join('');
+
+      const errListEl = document.getElementById('previewErrorList');
+      if (errCount > 0) {
+        errListEl.classList.remove('hidden');
+        errListEl.innerHTML = errorMap.map((e,i) => `<div><b>Row ${e.rowIndex}:</b> ${e.errors.join(', ')}</div>`).join('');
+      } else errListEl.classList.add('hidden');
+
+      document.getElementById('bulkPreview').classList.remove('hidden');
+    }
+
+    function showBulkAlert(msg, type) {
+      const el = document.getElementById('bulkAlert');
+      el.className = `p-4 rounded-xl text-sm font-semibold ${type === 'error' ? 'bg-red-100 text-red-700' : type === 'success' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 6000);
+    }
+
+    function parseBulkInput() {
+      const activeJSON = !document.getElementById('bulkJSONTab').classList.contains('hidden');
+      bulkParsed = [];
+      const errorMap = [];
+
+      let rawRecords = [];
+      if (activeJSON) {
+        try {
+          const txt = document.getElementById('jsonInput').value.trim();
+          if (!txt) { showBulkAlert('Please paste valid JSON data.', 'error'); return; }
+          rawRecords = JSON.parse(txt);
+          if (!Array.isArray(rawRecords)) rawRecords = [rawRecords];
+        } catch(e) {
+          showBulkAlert('Invalid JSON: ' + e.message, 'error'); return;
+        }
+      } else {
+        const file = document.getElementById('csvFileInput').files[0];
+        if (!file) { showBulkAlert('Please select a CSV file first.', 'error'); return; }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          rawRecords = parseCSVText(ev.target.result);
+          processRawRecords(rawRecords, errorMap);
+        };
+        reader.readAsText(file);
+        return;
+      }
+      processRawRecords(rawRecords, errorMap);
+    }
+
+    function processRawRecords(rawRecords, errorMap) {
+      bulkParsed = [];
+      const errors = [];
+      if (!rawRecords.length) { showBulkAlert('No records found in input.', 'error'); return; }
+      rawRecords.forEach((raw, i) => {
+        const { rec, errors: rowErrors } = normalizeBulkRecord(raw, bulkType);
+        if (rowErrors.length) errors.push({ rowIndex: i+2, raw, errors: rowErrors });
+        else bulkParsed.push(rec);
+      });
+      showBulkPreview(bulkParsed, errors);
+      if (bulkParsed.length) showBulkAlert(`Ready to import ${bulkParsed.length} records. Click "Import All" to proceed.`, 'info');
+      else showBulkAlert('No valid records to import. Please fix the errors.', 'error');
+    }
+
+    function confirmBulkImport() {
+      if (!bulkParsed.length) { showBulkAlert('No valid records to import. Click Preview first.', 'error'); return; }
+      const existing = get(keys[bulkType], []);
+      const merged = [...existing, ...bulkParsed];
+      set(keys[bulkType], merged);
+      showBulkAlert(`Successfully imported ${bulkParsed.length} ${bulkType}(s)! Total: ${merged.length}.`, 'success');
+      bulkParsed = [];
+      document.getElementById('bulkPreview').classList.add('hidden');
+      refresh();
+      setTimeout(() => closeBulkModal(), 2500);
+    }
+
+    // Template download
+    function downloadTemplate(type) {
+      const headers = {
+        bus: 'number,operator,from,to,category,capacity,price,distance,date,startTime,endTime',
+        train: 'number,name,from,to,category,capacity,price,distance,date,startTime,endTime,classCodes,classFares',
+        flight: 'number,airline,from,to,category,capacity,price,distance,date,startTime,endTime,aircraftType,cabinCodes,cabinFares'
+      };
+      const samples = {
+        bus: 'BUS001,Express Travels,Mumbai,Pune,AC Sleeper,40,500,150,2026-03-15,08:00,12:00\nBUS002,Sharma Travels,Delhi,Agra,Volvo AC,45,350,220,2026-03-15,07:00,11:30',
+        train: '12301,Rajdhani Express,Delhi,Mumbai,Rajdhani,500,1200,1400,2026-03-15,16:00,08:00,SL:120;3A:80;2A:60,SL:600;3A:1200;2A:1800',
+        flight: 'AI101,Air India,Mumbai,Delhi,Direct,180,3500,1400,2026-03-15,06:00,08:15,A320,Economy:150;Business:30,Economy:4500;Business:12000'
+      };
+      const content = headers[type] + '\n' + samples[type];
+      const blob = new Blob([content], { type:'text/csv' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `travelhub-${type}-template.csv`; a.click(); URL.revokeObjectURL(a.href);
+    }
+
+    // CSV drag & drop
+    const dropZone = document.getElementById('csvDropZone');
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('bg-purple-50'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('bg-purple-50'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault(); dropZone.classList.remove('bg-purple-50');
+      const file = e.dataTransfer.files[0];
+      if (file && file.name.endsWith('.csv')) {
+        const dt = new DataTransfer(); dt.items.add(file);
+        document.getElementById('csvFileInput').files = dt.files;
+        document.getElementById('csvFileNameText').textContent = file.name;
+        document.getElementById('csvFileName').classList.remove('hidden');
+      }
+    });
+    document.getElementById('csvFileInput').addEventListener('change', function() {
+      if (this.files[0]) {
+        document.getElementById('csvFileNameText').textContent = this.files[0].name;
+        document.getElementById('csvFileName').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('closeBulkModal').addEventListener('click', closeBulkModal);
+    document.getElementById('bulkModal').addEventListener('click', e => { if(e.target.id === 'bulkModal') closeBulkModal(); });
+    document.querySelectorAll('.bulk-btn').forEach(b => b.addEventListener('click', () => openBulkModal(b.dataset.type)));
+    // === END BULK IMPORT ===
+  
+    requireAuth(); requireAdmin();
+    const me = getCurrentUser() || { userId: "", userName: "Admin" };
+    document.getElementById("adminName").textContent = me.userName || "Admin";
+    const istDate = document.getElementById("istDate"), istTime = document.getElementById("istTime");
+    const keys = { bus:"travelhub_buses", train:"travelhub_trains", flight:"travelhub_flights", users:"travelhub_users", bookings:"travelhub_bookings" };
+    const get = (k,f=[]) => { try { return JSON.parse(localStorage.getItem(k)) || f; } catch { return f; } };
+    const set = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+    const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[m]));
+    const fmtMap = (obj) => Object.entries(obj || {}).map(([k,v]) => `${k}:${v}`).join(",");
+    const parseList = (raw) => String(raw || "").split(",").map(x => x.trim()).filter(Boolean);
+    const parseMap = (raw, fallback = 0) => {
+      const out = {};
+      String(raw || "").split(",").map(x => x.trim()).filter(Boolean).forEach(p => {
+        const [k,v] = p.split(":").map(y => String(y || "").trim());
+        if (!k) return;
+        const n = Number(v);
+        out[k] = Number.isFinite(n) ? n : fallback;
+      });
+      return out;
+    };
+    const TRAIN_CLASS_FACTORS = { SL: 1.0, "3A": 1.8, "2A": 2.6, "1A": 4.2, CC: 1.4, EC: 2.3 };
+    const FLIGHT_CABIN_FACTORS = { "economy": 1.0, "premium economy": 1.35, "business": 2.0 };
+    function uniqueCaseInsensitive(values){
+      const seen = new Set();
+      const out = [];
+      (values || []).forEach((v) => {
+        const item = String(v || "").trim();
+        if (!item) return;
+        const key = item.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push(item);
+      });
+      return out;
+    }
+    function mapValue(map, key){
+      if (!map || typeof map !== "object") return undefined;
+      if (map[key] !== undefined) return map[key];
+      const target = String(key || "").toLowerCase();
+      const found = Object.keys(map).find((k) => String(k || "").toLowerCase() === target);
+      return found === undefined ? undefined : map[found];
+    }
+    function allocateAvailability(codes, total){
+      const list = codes || [];
+      const capacity = Math.max(0, Math.floor(Number(total || 0)));
+      if (!list.length || !capacity) return Object.fromEntries(list.map((c) => [c, 0]));
+      const per = Math.floor(capacity / list.length);
+      let rem = capacity;
+      const out = {};
+      list.forEach((code, idx) => {
+        const val = idx === list.length - 1 ? rem : Math.min(per, rem);
+        out[code] = Math.max(0, val);
+        rem -= val;
+      });
+      return out;
+    }
+    function normalizeTrainRecord(rec, old, data){
+      const requested = parseList(data.get("classCodes")).map((c) => c.toUpperCase());
+      const merged = uniqueCaseInsensitive([
+        ...requested,
+        ...(Array.isArray(old?.classes) ? old.classes.map((c) => String(c || "").toUpperCase()) : []),
+        ...Object.keys(old?.classFares || {}).map((c) => String(c || "").toUpperCase()),
+        ...Object.keys(old?.classAvailability || {}).map((c) => String(c || "").toUpperCase()),
+        String(rec.category || "").toUpperCase()
+      ]);
+      rec.classes = merged.length ? merged : ["SL", "3A", "2A"];
+
+      const typedFares = parseMap(data.get("classFares"), NaN);
+      const typedAvailability = parseMap(data.get("classAvailability"), NaN);
+      rec.classFares = {};
+      rec.classAvailability = {};
+
+      rec.classes.forEach((code) => {
+        const fromTyped = Number(mapValue(typedFares, code));
+        const fromOld = Number(mapValue(old?.classFares, code));
+        const factor = TRAIN_CLASS_FACTORS[code] || 1.5;
+        const fallbackFare = Math.max(150, Math.round(Number(rec.price || 0) * factor));
+        const finalFare = Number.isFinite(fromTyped) && fromTyped > 0
+          ? fromTyped
+          : (Number.isFinite(fromOld) && fromOld > 0 ? fromOld : fallbackFare);
+        rec.classFares[code] = Math.round(finalFare);
+
+        const fromTypedSeats = Number(mapValue(typedAvailability, code));
+        const fromOldSeats = Number(mapValue(old?.classAvailability, code));
+        const finalSeats = Number.isFinite(fromTypedSeats)
+          ? Math.max(0, Math.floor(fromTypedSeats))
+          : (Number.isFinite(fromOldSeats) ? Math.max(0, Math.floor(fromOldSeats)) : 0);
+        rec.classAvailability[code] = finalSeats;
+      });
+
+      const seededSeats = Object.values(rec.classAvailability).reduce((a, n) => a + Number(n || 0), 0);
+      if (!seededSeats && Number(rec.capacity || 0) > 0) rec.classAvailability = allocateAvailability(rec.classes, rec.capacity);
+      rec.availableSeats = Object.values(rec.classAvailability).reduce((a, n) => a + Number(n || 0), 0);
+      rec.capacity = Math.max(Number(rec.capacity || 0), rec.availableSeats);
+      rec.category = rec.category || rec.classes[0] || "SL";
+      return rec;
+    }
+    function normalizeFlightRecord(rec, old, data){
+      const requested = parseList(data.get("cabinCodes"));
+      const merged = uniqueCaseInsensitive([
+        ...requested,
+        ...(Array.isArray(old?.cabins) ? old.cabins : []),
+        ...Object.keys(old?.cabinFares || {}),
+        ...Object.keys(old?.cabinAvailability || {}),
+        String(rec.category || "")
+      ]);
+      rec.cabins = merged.length ? merged : ["Economy", "Premium Economy", "Business"];
+
+      const typedFares = parseMap(data.get("cabinFares"), NaN);
+      const typedAvailability = parseMap(data.get("cabinAvailability"), NaN);
+      rec.cabinFares = {};
+      rec.cabinAvailability = {};
+
+      rec.cabins.forEach((cabin) => {
+        const fromTyped = Number(mapValue(typedFares, cabin));
+        const fromOld = Number(mapValue(old?.cabinFares, cabin));
+        const factor = FLIGHT_CABIN_FACTORS[String(cabin || "").toLowerCase()] || 1.3;
+        const fallbackFare = Math.max(1200, Math.round(Number(rec.price || 0) * factor));
+        const finalFare = Number.isFinite(fromTyped) && fromTyped > 0
+          ? fromTyped
+          : (Number.isFinite(fromOld) && fromOld > 0 ? fromOld : fallbackFare);
+        rec.cabinFares[cabin] = Math.round(finalFare);
+
+        const fromTypedSeats = Number(mapValue(typedAvailability, cabin));
+        const fromOldSeats = Number(mapValue(old?.cabinAvailability, cabin));
+        const finalSeats = Number.isFinite(fromTypedSeats)
+          ? Math.max(0, Math.floor(fromTypedSeats))
+          : (Number.isFinite(fromOldSeats) ? Math.max(0, Math.floor(fromOldSeats)) : 0);
+        rec.cabinAvailability[cabin] = finalSeats;
+      });
+
+      const seededSeats = Object.values(rec.cabinAvailability).reduce((a, n) => a + Number(n || 0), 0);
+      if (!seededSeats && Number(rec.capacity || 0) > 0) rec.cabinAvailability = allocateAvailability(rec.cabins, rec.capacity);
+      rec.availableSeats = Object.values(rec.cabinAvailability).reduce((a, n) => a + Number(n || 0), 0);
+      rec.capacity = Math.max(Number(rec.capacity || 0), rec.availableSeats);
+      rec.category = rec.category || rec.cabins[0] || "Economy";
+      return rec;
+    }
+    const status = (free, cap) => free <= 0 ? "<span class='status full'>Full</span>" : free < cap * 0.2 ? "<span class='status low'>Low</span>" : "<span class='status ok'>Available</span>";
+
+    const istDateFormatter = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric" });
+    const istTimeFormatter = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+    function updateISTDateTime(){ const now = new Date(); istDate.textContent = istDateFormatter.format(now); istTime.textContent = istTimeFormatter.format(now); }
+
+    function renderVehicles(type){
+      const list = get(keys[type], []), bookings = get(keys.bookings, []).filter(b => b.status === "confirmed");
+      const pref = `${type}_`;
+      const total = list.reduce((a,x)=>a+(+x.capacity||0),0), free = list.reduce((a,x)=>a+(+x.availableSeats||0),0);
+      const rev = bookings.filter(b => String(b.vehicleId||"").startsWith(pref)).reduce((a,b)=>a+(+b.totalAmount||0),0);
+      document.getElementById(type + "Count").textContent = list.length;
+      document.getElementById(type + "Seats").textContent = free;
+      document.getElementById(type + "Revenue").textContent = money(rev);
+      document.getElementById(type + "Table").innerHTML = list.map(v => {
+        const name = v.operator || v.name || v.airline || "-";
+        const model = type === "train" ? fmtMap(v.classAvailability || {}) : type === "flight" ? fmtMap(v.cabinAvailability || {}) : (v.category || "-");
+        return `<tr class="border-b hover:bg-orange-50">
+          <td class="p-3 font-semibold">${esc(v.number)}</td>
+          <td class="p-3">${esc(name)}</td>
+          <td class="p-3">${esc(v.from)} -> ${esc(v.to)}</td>
+          <td class="p-3"><div>${esc(v.category || "-")}</div><div class="text-[11px] text-gray-500">${esc(model)}</div></td>
+          <td class="p-3">${esc(v.date || "-")}</td>
+          <td class="p-3 font-semibold">${money(v.price)}</td>
+          <td class="p-3">${v.availableSeats||0}/${v.capacity||0}</td>
+          <td class="p-3">${status(+v.availableSeats||0,+v.capacity||0)}</td>
+          <td class="p-3"><button class="edit px-2 py-1 bg-blue-500 text-white rounded" data-type="${type}" data-id="${esc(v.id)}">Edit</button> <button class="del px-2 py-1 bg-red-500 text-white rounded" data-type="${type}" data-id="${esc(v.id)}">Del</button></td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderUsers(){
+      const users = get(keys.users, []), bookings = get(keys.bookings, []);
+      document.getElementById("userCount").textContent = users.length;
+      document.getElementById("userTable").innerHTML = users.map(u => {
+        const count = bookings.filter(b => b.userId === u.id).length;
+        const locked = u.role === "admin" || u.id === me.userId;
+        const action = locked ? "<span class='text-xs text-gray-400'>Protected</span>" : `<button class="del-user px-2 py-1 bg-red-500 text-white rounded" data-id="${esc(u.id)}">Delete</button>`;
+        return `<tr class="border-b hover:bg-orange-50"><td class="p-3">${esc(u.userName)}</td><td class="p-3">${esc(u.userEmail)}</td><td class="p-3">${esc(u.role)}</td><td class="p-3">${count}</td><td class="p-3">${action}</td></tr>`;
+      }).join("");
+    }
+
+    function renderDashboard(){
+      const buses = get(keys.bus, []), trains = get(keys.train, []), flights = get(keys.flight, []), users = get(keys.users, []), bookings = get(keys.bookings, []);
+      const health = typeof getPlatformHealth === "function" ? getPlatformHealth() : null;
+      const stats = typeof getAdminStats === "function" ? getAdminStats() : null;
+      const routeData = typeof getTopRoutes === "function" ? getTopRoutes(6) : [];
+      document.getElementById("dBuses").textContent = buses.length;
+      document.getElementById("dTrains").textContent = trains.length;
+      document.getElementById("dFlights").textContent = flights.length;
+      document.getElementById("dUsers").textContent = users.length;
+      document.getElementById("dRevenue").textContent = money(bookings.filter(b => b.status === "confirmed").reduce((a,b)=>a+(+b.totalAmount||0),0));
+      document.getElementById("dFailed").textContent = stats ? (stats.failedLogins24h || 0) : 0;
+      const storageKb = health ? health.storage.kb : (new Blob([(localStorage.getItem(keys.bus)||"") + (localStorage.getItem(keys.train)||"") + (localStorage.getItem(keys.flight)||"") + (localStorage.getItem(keys.users)||"") + (localStorage.getItem(keys.bookings)||"")]).size / 1024).toFixed(2);
+      document.getElementById("storageUsed").textContent = storageKb + " KB";
+      const b = localStorage.getItem("travelhub_last_backup");
+      document.getElementById("lastBackup").textContent = b ? new Date(b).toLocaleString("en-IN") : "Never";
+      document.getElementById("failedLogins24h").textContent = stats ? (stats.failedLogins24h || 0) : 0;
+      document.getElementById("topRoutes").innerHTML = routeData.length ? routeData.map((r, i) => `<div class="flex items-center justify-between p-2 rounded bg-gray-50"><span>${i+1}. ${esc(r.route)}</span><span class="font-semibold">${r.bookings} bookings</span></div>`).join("") : "<p class='text-gray-500'>No route activity yet.</p>";
+      const logs = stats && stats.recentSecurityLogs ? stats.recentSecurityLogs : [];
+      document.getElementById("securityFeed").innerHTML = logs.length ? logs.map(l => `<div class="p-2 rounded bg-gray-50"><div class="font-semibold text-gray-700">${esc(l.type || "event")}</div><div>${new Date(l.createdAt).toLocaleString("en-IN")}</div></div>`).join("") : "<p class='text-gray-500'>No recent security events.</p>";
+    }
+    function search(inputId, tableId){
+      const q = document.getElementById(inputId).value.trim().toLowerCase();
+      document.querySelectorAll("#" + tableId + " tr").forEach(r => r.style.display = r.textContent.toLowerCase().includes(q) ? "" : "none");
+    }
+
+    function formField(name,label,val="",type="text",required=true){ return `<div><label class="block text-sm font-semibold mb-1">${label}</label><input ${required?"required":""} name="${name}" type="${type}" value="${esc(val)}" class="w-full border rounded-lg px-3 py-2"></div>`; }
+    function formSelect(name,label,options,val=""){ return `<div><label class="block text-sm font-semibold mb-1">${label}</label><select required name="${name}" class="w-full border rounded-lg px-3 py-2">${options.map(o => `<option value="${esc(o)}" ${o===val?"selected":""}>${esc(o)}</option>`).join("")}</select></div>`; }
+    function formArea(name,label,val="",placeholder=""){ return `<div class="md:col-span-2"><label class="block text-sm font-semibold mb-1">${label}</label><textarea name="${name}" rows="2" placeholder="${esc(placeholder)}" class="w-full border rounded-lg px-3 py-2">${esc(val)}</textarea></div>`; }
+
+    function openModal(type, item){
+      document.getElementById("vType").value = type;
+      document.getElementById("vId").value = item?.id || "";
+      document.getElementById("modalTitle").textContent = (item ? "Edit " : "Add ") + type.charAt(0).toUpperCase() + type.slice(1);
+      let f = "";
+      f += formField("number","Number",item?.number || "");
+      if(type === "bus") f += formField("name","Operator",item?.operator || "");
+      if(type === "train") f += formField("name","Train Name",item?.name || "");
+      if(type === "flight") f += formField("name","Airline",item?.airline || "");
+      f += formField("from","From",item?.from || ""); f += formField("to","To",item?.to || "");
+      if(type === "bus") f += formSelect("category","Category",["AC Sleeper","AC Seater","Volvo AC","Volvo Multi-Axle","Non-AC Seater"],item?.category || "AC Sleeper");
+      if(type === "train") f += formField("category","Display Category",item?.category || "Express");
+      if(type === "flight") f += formField("category","Display Category",item?.category || "Direct");
+      f += formField("capacity","Capacity",item?.capacity || 40,"number");
+      f += formField("price","Base Price",item?.price || 500,"number");
+      f += formField("distance","Distance",item?.distance || 100,"number");
+      f += formField("date","Date",item?.date || new Date().toISOString().slice(0,10),"date");
+      f += formField("startTime","Start Time",item?.startTime || "09:00","time");
+      f += formField("endTime","End Time",item?.endTime || "12:00","time");
+      if(type === "train"){
+        f += formArea("classCodes","Classes (comma separated)",Array.isArray(item?.classes) && item.classes.length ? item.classes.join(",") : "SL,3A,2A","SL,3A,2A,1A");
+        f += formArea("classFares","Class Fares (CODE:PRICE)",item?.classFares ? fmtMap(item.classFares) : "SL:600,3A:1200,2A:1800","SL:650,3A:1200,2A:1800");
+        f += formArea("classAvailability","Class Seats (CODE:SEATS)",item?.classAvailability ? fmtMap(item.classAvailability) : "SL:120,3A:80,2A:40","SL:120,3A:80,2A:40");
+      }
+      if(type === "flight"){
+        f += formArea("cabinCodes","Cabins (comma separated)",Array.isArray(item?.cabins) && item.cabins.length ? item.cabins.join(",") : "Economy,Premium Economy,Business","Economy,Premium Economy,Business");
+        f += formArea("cabinFares","Cabin Fares (CABIN:PRICE)",item?.cabinFares ? fmtMap(item.cabinFares) : "Economy:5000,Premium Economy:7000,Business:12000","Economy:5500,Business:12000");
+        f += formArea("cabinAvailability","Cabin Seats (CABIN:SEATS)",item?.cabinAvailability ? fmtMap(item.cabinAvailability) : "Economy:120,Premium Economy:30,Business:12","Economy:120,Business:12");
+        f += formField("aircraftType","Aircraft",item?.aircraftType || "A320");
+      }
+      document.getElementById("formFields").innerHTML = f;
+      const formEl = document.getElementById("vehicleForm");
+      if (formEl) formEl.scrollTop = 0;
+      document.getElementById("editorModal").classList.add("active");
+    }
+    function closeModal(){ document.getElementById("editorModal").classList.remove("active"); }
+
+    document.getElementById("vehicleForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const type = document.getElementById("vType").value.trim();
+      const id = document.getElementById("vId").value.trim();
+      const data = new FormData(e.target);
+      const list = get(keys[type], []);
+      const old = list.find(x => x.id === id);
+      const cap = Number(data.get("capacity") || 0);
+      const rec = {
+        id: id || `${type}_${Date.now()}`,
+        number: String(data.get("number") || "").trim(),
+        from: String(data.get("from") || "").trim(),
+        to: String(data.get("to") || "").trim(),
+        category: String(data.get("category") || "").trim(),
+        capacity: cap,
+        price: Number(data.get("price") || 0),
+        distance: Number(data.get("distance") || 0),
+        date: String(data.get("date") || "").trim(),
+        startTime: String(data.get("startTime") || "").trim(),
+        endTime: String(data.get("endTime") || "").trim(),
+        availableSeats: old ? Number(old.availableSeats || cap) : cap
+      };
+      const nm = String(data.get("name") || "").trim();
+      if(type === "bus") rec.operator = nm;
+      if(type === "train"){
+        rec.name = nm;
+        normalizeTrainRecord(rec, old, data);
+        if (typeof ensureTrainFareOptions === "function") Object.assign(rec, ensureTrainFareOptions({ ...rec }));
+      }
+      if(type === "flight"){
+        rec.airline = nm;
+        rec.aircraftType = String(data.get("aircraftType") || old?.aircraftType || "").trim();
+        normalizeFlightRecord(rec, old, data);
+        if (typeof ensureFlightFareOptions === "function") Object.assign(rec, ensureFlightFareOptions({ ...rec }));
+      }
+      if(old) list[list.findIndex(x => x.id === id)] = rec; else list.push(rec);
+      set(keys[type], list); closeModal(); refresh();
+    });
+
+    function refresh(){ renderVehicles("bus"); renderVehicles("train"); renderVehicles("flight"); renderUsers(); renderDashboard(); }
+
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById(b.dataset.tab + "-section").classList.add("active");
+    }));
+    document.querySelectorAll(".add-btn").forEach(b => b.addEventListener("click", () => openModal(b.dataset.type)));
+    document.body.addEventListener("click", (e) => {
+      const edit = e.target.closest(".edit"), del = e.target.closest(".del"), delUser = e.target.closest(".del-user");
+      if(edit){ const list = get(keys[edit.dataset.type], []); openModal(edit.dataset.type, list.find(x => x.id === edit.dataset.id)); }
+      if(del){ if(confirm("Delete this item?")) set(keys[del.dataset.type], get(keys[del.dataset.type], []).filter(x => x.id !== del.dataset.id)); refresh(); }
+      if(delUser){ if(confirm("Delete user and bookings?")){ set(keys.users, get(keys.users, []).filter(u => u.id !== delUser.dataset.id)); set(keys.bookings, get(keys.bookings, []).filter(b => b.userId !== delUser.dataset.id)); refresh(); } }
+    });
+
+    document.getElementById("busSearch").addEventListener("input", () => search("busSearch","busTable"));
+    document.getElementById("trainSearch").addEventListener("input", () => search("trainSearch","trainTable"));
+    document.getElementById("flightSearch").addEventListener("input", () => search("flightSearch","flightTable"));
+    document.getElementById("userSearch").addEventListener("input", () => search("userSearch","userTable"));
+    document.getElementById("closeModal").addEventListener("click", closeModal);
+    document.getElementById("cancelModal").addEventListener("click", closeModal);
+    document.getElementById("editorModal").addEventListener("click", (e) => { if(e.target.id === "editorModal") closeModal(); });
+    document.getElementById("logoutBtn").addEventListener("click", () => { if(confirm("Logout?")) logoutUser(); });
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const data = typeof exportPlatformSnapshot === "function" ? exportPlatformSnapshot() : { buses:get(keys.bus, []), trains:get(keys.train, []), flights:get(keys.flight, []), users:get(keys.users, []), bookings:get(keys.bookings, []) };
+      const blob = new Blob([JSON.stringify(data,null,2)], { type:"application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "travelhub-admin-" + new Date().toISOString().slice(0,10) + ".json"; a.click(); URL.revokeObjectURL(a.href);
+    });
+    document.getElementById("backupBtn").addEventListener("click", () => { localStorage.setItem("travelhub_last_backup", new Date().toISOString()); refresh(); });
+
+    updateISTDateTime(); setInterval(updateISTDateTime, 1000); refresh();
+
+    // ===== PDF DOWNLOAD FUNCTIONS =====
+    function pdfHeader(doc, title, subtitle, color) {
+      const W = doc.internal.pageSize.getWidth();
+      // Top bar
+      doc.setFillColor(...color);
+      doc.rect(0, 0, W, 30, 'F');
+      // Logo circle
+      doc.setDrawColor(255,255,255); doc.setLineWidth(0.8);
+      doc.circle(16, 15, 7, 'D');
+      doc.setFontSize(6); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
+      doc.text('TH', 13.5, 16.5);
+      // Title
+      doc.setFontSize(16); doc.setFont('helvetica','bold');
+      doc.text('TravelHub India — ' + title, 27, 13);
+      doc.setFontSize(8); doc.setFont('helvetica','normal');
+      doc.text(subtitle, 27, 21);
+      // Timestamp
+      doc.setFontSize(7); doc.setTextColor(220,220,255);
+      doc.text('Generated: ' + new Date().toLocaleString('en-IN'), W - 14, 21, { align:'right' });
+    }
+
+    function pdfFooter(doc, pageNum, totalPages) {
+      const W = doc.internal.pageSize.getWidth();
+      const H = doc.internal.pageSize.getHeight();
+      doc.setDrawColor(229,231,235); doc.setLineWidth(0.3);
+      doc.line(14, H - 12, W - 14, H - 12);
+      doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.setTextColor(156,163,175);
+      doc.text('TravelHub India | Admin Report | Confidential', 14, H - 6);
+      doc.text(`Page ${pageNum} of ${totalPages}`, W - 14, H - 6, { align:'right' });
+    }
+
+    function downloadPDF(type) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit:'mm', format:'a4', orientation:'landscape' });
+      const bookings = get(keys.bookings, []).filter(b => b.status === 'confirmed');
+      const now = new Date().toISOString().slice(0,10);
+
+      const colorMap = {
+        bus:    [234, 88, 12],   // orange-600
+        train:  [37, 99, 235],   // blue-600
+        flight: [124, 58, 237],  // purple-600
+        users:  [5, 150, 105]    // emerald-600
+      };
+      const color = colorMap[type] || [80,80,80];
+
+      if (type === 'bus') {
+        const list = get(keys.bus, []);
+        pdfHeader(doc, 'Bus Report', `Total Buses: ${list.length} | Date: ${now}`, color);
+        const rev = bookings.filter(b => String(b.vehicleId||'').startsWith('bus_')).reduce((a,b)=>a+(+b.totalAmount||0),0);
+        const totalSeats = list.reduce((a,x)=>a+(+x.capacity||0),0);
+        const freeSeats  = list.reduce((a,x)=>a+(+x.availableSeats||0),0);
+        // Summary boxes
+        const summaries = [
+          ['Total Buses', list.length, [253,186,116]],
+          ['Total Capacity', totalSeats, [167,243,208]],
+          ['Available Seats', freeSeats, [196,181,253]],
+          ['Revenue', 'Rs.' + Number(rev).toLocaleString('en-IN'), [254,202,202]]
+        ];
+        let sx = 14;
+        summaries.forEach(([label, val, bg]) => {
+          doc.setFillColor(...bg);
+          doc.roundedRect(sx, 34, 58, 16, 3, 3, 'F');
+          doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.setTextColor(75,85,99);
+          doc.text(label, sx+4, 40);
+          doc.setFontSize(12); doc.setFont('helvetica','bold'); doc.setTextColor(31,41,55);
+          doc.text(String(val), sx+4, 47);
+          sx += 62;
+        });
+
+        doc.autoTable({
+          startY: 56,
+          head: [['#','Number','Operator','From','To','Category','Date','Base Price','Capacity','Avail. Seats','Status']],
+          body: list.map((v,i) => {
+            const cap = +v.capacity||0, free = +v.availableSeats||0;
+            const st = free<=0?'Full':free<cap*0.2?'Low':'OK';
+            return [i+1, v.number||'-', v.operator||'-', v.from||'-', v.to||'-', v.category||'-', v.date||'-', 'Rs.'+Number(v.price||0).toLocaleString('en-IN'), cap, free, st];
+          }),
+          headStyles:{ fillColor: color, textColor:255, fontStyle:'bold', fontSize:8 },
+          bodyStyles:{ fontSize:7.5 },
+          alternateRowStyles:{ fillColor:[249,250,251] },
+          columnStyles:{ 0:{cellWidth:8}, 6:{cellWidth:22}, 7:{cellWidth:24} },
+          didDrawPage:(data) => {
+            pdfHeader(doc,'Bus Report',`Total Buses: ${list.length} | Date: ${now}`, color);
+            pdfFooter(doc, data.pageNumber, doc.internal.pages.length-1);
+          }
+        });
+        pdfFooter(doc, 1, doc.internal.pages.length-1);
+        doc.save(`travelhub-buses-${now}.pdf`);
+      }
+
+      else if (type === 'train') {
+        const list = get(keys.train, []);
+        pdfHeader(doc, 'Train Report', `Total Trains: ${list.length} | Date: ${now}`, color);
+        const rev = bookings.filter(b => String(b.vehicleId||'').startsWith('train_')).reduce((a,b)=>a+(+b.totalAmount||0),0);
+        const totalSeats = list.reduce((a,x)=>a+(+x.availableSeats||0),0);
+        const summaries = [
+          ['Total Trains', list.length, [167,243,208]],
+          ['Avail. Seats', totalSeats, [196,181,253]],
+          ['Revenue', 'Rs.'+Number(rev).toLocaleString('en-IN'), [254,202,202]],
+          ['Routes', [...new Set(list.map(v=>v.from+'-'+v.to))].length, [253,186,116]]
+        ];
+        let sx = 14;
+        summaries.forEach(([label,val,bg]) => {
+          doc.setFillColor(...bg); doc.roundedRect(sx,34,58,16,3,3,'F');
+          doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.setTextColor(75,85,99); doc.text(label,sx+4,40);
+          doc.setFontSize(12); doc.setFont('helvetica','bold'); doc.setTextColor(31,41,55); doc.text(String(val),sx+4,47);
+          sx += 62;
+        });
+        doc.autoTable({
+          startY:56,
+          head:[['#','Number','Name','From','To','Date','Start','End','Base Price','Classes','Class Fares','Avail. Seats','Status']],
+          body: list.map((v,i) => {
+            const free = +v.availableSeats||0, cap = +v.capacity||0;
+            const st = free<=0?'Full':free<cap*0.2?'Low':'OK';
+            const classFares = Object.entries(v.classFares||{}).map(([k,val])=>`${k}:Rs.${Number(val).toLocaleString('en-IN')}`).join(', ');
+            return [i+1, v.number||'-', v.name||'-', v.from||'-', v.to||'-', v.date||'-', v.startTime||'-', v.endTime||'-', 'Rs.'+Number(v.price||0).toLocaleString('en-IN'), (v.classes||[]).join(', '), classFares, free, st];
+          }),
+          headStyles:{ fillColor:color, textColor:255, fontStyle:'bold', fontSize:7.5 },
+          bodyStyles:{ fontSize:7 },
+          alternateRowStyles:{ fillColor:[249,250,251] },
+          columnStyles:{ 0:{cellWidth:8}, 9:{cellWidth:22}, 10:{cellWidth:40} },
+          didDrawPage:(data)=>{
+            pdfHeader(doc,'Train Report',`Total Trains: ${list.length} | Date: ${now}`,color);
+            pdfFooter(doc,data.pageNumber, doc.internal.pages.length-1);
+          }
+        });
+        pdfFooter(doc,1,doc.internal.pages.length-1);
+        doc.save(`travelhub-trains-${now}.pdf`);
+      }
+
+      else if (type === 'flight') {
+        const list = get(keys.flight, []);
+        pdfHeader(doc,'Flight Report',`Total Flights: ${list.length} | Date: ${now}`,color);
+        const rev = bookings.filter(b=>String(b.vehicleId||'').startsWith('flight_')).reduce((a,b)=>a+(+b.totalAmount||0),0);
+        const totalSeats = list.reduce((a,x)=>a+(+x.availableSeats||0),0);
+        const summaries = [
+          ['Total Flights', list.length, [196,181,253]],
+          ['Avail. Seats', totalSeats, [167,243,208]],
+          ['Revenue', 'Rs.'+Number(rev).toLocaleString('en-IN'), [254,202,202]],
+          ['Airlines', [...new Set(list.map(v=>v.airline))].length, [253,186,116]]
+        ];
+        let sx=14;
+        summaries.forEach(([label,val,bg])=>{
+          doc.setFillColor(...bg); doc.roundedRect(sx,34,58,16,3,3,'F');
+          doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.setTextColor(75,85,99); doc.text(label,sx+4,40);
+          doc.setFontSize(12); doc.setFont('helvetica','bold'); doc.setTextColor(31,41,55); doc.text(String(val),sx+4,47);
+          sx+=62;
+        });
+        doc.autoTable({
+          startY:56,
+          head:[['#','Number','Airline','From','To','Aircraft','Date','Dep.','Arr.','Base Price','Cabins','Cabin Fares','Avail. Seats','Status']],
+          body:list.map((v,i)=>{
+            const free=+v.availableSeats||0, cap=+v.capacity||0;
+            const st=free<=0?'Full':free<cap*0.2?'Low':'OK';
+            const cabinFares=Object.entries(v.cabinFares||{}).map(([k,val])=>`${k}:Rs.${Number(val).toLocaleString('en-IN')}`).join(', ');
+            return [i+1, v.number||'-', v.airline||'-', v.from||'-', v.to||'-', v.aircraftType||'-', v.date||'-', v.startTime||'-', v.endTime||'-', 'Rs.'+Number(v.price||0).toLocaleString('en-IN'), (v.cabins||[]).join(', '), cabinFares, free, st];
+          }),
+          headStyles:{fillColor:color,textColor:255,fontStyle:'bold',fontSize:7},
+          bodyStyles:{fontSize:6.5},
+          alternateRowStyles:{fillColor:[249,250,251]},
+          columnStyles:{0:{cellWidth:7},10:{cellWidth:22},11:{cellWidth:40}},
+          didDrawPage:(data)=>{
+            pdfHeader(doc,'Flight Report',`Total Flights: ${list.length} | Date: ${now}`,color);
+            pdfFooter(doc,data.pageNumber,doc.internal.pages.length-1);
+          }
+        });
+        pdfFooter(doc,1,doc.internal.pages.length-1);
+        doc.save(`travelhub-flights-${now}.pdf`);
+      }
+
+      else if (type === 'users') {
+        const users = get(keys.users, []);
+        const allBookings = get(keys.bookings, []);
+        pdfHeader(doc,'Users Report',`Total Users: ${users.length} | Date: ${now}`,color);
+        const admins = users.filter(u=>u.role==='admin').length;
+        const regular = users.length - admins;
+        const totalBookings = allBookings.filter(b=>b.status==='confirmed').length;
+        const summaries = [
+          ['Total Users', users.length, [167,243,208]],
+          ['Admin Users', admins, [254,202,202]],
+          ['Regular Users', regular, [196,181,253]],
+          ['Total Bookings', totalBookings, [253,186,116]]
+        ];
+        let sx=14;
+        summaries.forEach(([label,val,bg])=>{
+          doc.setFillColor(...bg); doc.roundedRect(sx,34,58,16,3,3,'F');
+          doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.setTextColor(75,85,99); doc.text(label,sx+4,40);
+          doc.setFontSize(12); doc.setFont('helvetica','bold'); doc.setTextColor(31,41,55); doc.text(String(val),sx+4,47);
+          sx+=62;
+        });
+        doc.autoTable({
+          startY:56,
+          head:[['#','Name','Email','Role','Bookings','Total Spent','Joined']],
+          body:users.map((u,i)=>{
+            const userBookings = allBookings.filter(b=>b.userId===u.id && b.status==='confirmed');
+            const spent = userBookings.reduce((a,b)=>a+(+b.totalAmount||0),0);
+            const joined = u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-IN') : '-';
+            return [i+1, u.userName||'-', u.userEmail||'-', (u.role||'user').toUpperCase(), userBookings.length, 'Rs.'+Number(spent).toLocaleString('en-IN'), joined];
+          }),
+          headStyles:{fillColor:color,textColor:255,fontStyle:'bold',fontSize:9},
+          bodyStyles:{fontSize:8},
+          alternateRowStyles:{fillColor:[249,250,251]},
+          columnStyles:{0:{cellWidth:10}, 2:{cellWidth:70}, 3:{cellWidth:22}},
+          didDrawPage:(data)=>{
+            pdfHeader(doc,'Users Report',`Total Users: ${users.length} | Date: ${now}`,color);
+            pdfFooter(doc,data.pageNumber,doc.internal.pages.length-1);
+          }
+        });
+        pdfFooter(doc,1,doc.internal.pages.length-1);
+        doc.save(`travelhub-users-${now}.pdf`);
+      }
+    }
+    // ===== END PDF DOWNLOAD FUNCTIONS =====
+  </script>
+</body>
+</html>

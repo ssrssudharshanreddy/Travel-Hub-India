@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Confirmed - TravelHub India</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        @keyframes checkmark {
+            0% { stroke-dashoffset: 100; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .checkmark {
+            animation: checkmark 0.8s ease-in-out;
+        }
+        @keyframes confetti {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(1000px) rotate(720deg); opacity: 0; }
+        }
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            animation: confetti 3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-green-50 to-blue-50 min-h-screen">
+
+    <!-- Success Animation -->
+    <div class="container mx-auto px-4 py-12">
+        <div class="max-w-3xl mx-auto">
+            
+            <!-- Success Icon -->
+            <div class="text-center mb-8">
+                <div class="inline-block bg-white rounded-full p-6 shadow-2xl mb-6">
+                    <svg class="w-24 h-24" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="45" fill="#10b981" />
+                        <path class="checkmark" d="M25 50 L40 65 L75 30" fill="none" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="100" stroke-dashoffset="100" />
+                    </svg>
+                </div>
+                <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-3">
+                    Booking Confirmed! 🎉
+                </h1>
+                <p class="text-xl text-gray-600">Your tickets have been booked successfully</p>
+            </div>
+
+            <!-- Booking Details Card -->
+            <div class="bg-white rounded-2xl shadow-2xl overflow-hidden mb-6">
+                <!-- Header -->
+                <div class="bg-gradient-to-r from-purple-600 to-purple-700 p-6 text-white">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="text-purple-100 mb-1">Booking ID</p>
+                            <h2 class="text-3xl font-bold" id="bookingId"></h2>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-purple-100 mb-1">Status</p>
+                            <span class="px-4 py-2 bg-green-500 rounded-full font-bold">CONFIRMED</span>
+                            <p id="bookingReference" class="text-xs text-purple-100 mt-2"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Journey Details -->
+                <div class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <div>
+                            <p class="text-sm text-gray-600 mb-1">From</p>
+                            <p class="font-bold text-2xl" id="fromCity"></p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-sm text-gray-600 mb-1">Journey</p>
+                            <i class="fas fa-arrow-right text-purple-600 text-2xl"></i>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm text-gray-600 mb-1">To</p>
+                            <p class="font-bold text-2xl" id="toCity"></p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                        <div>
+                            <p class="text-sm text-gray-600 mb-1"><i class="fas fa-calendar mr-1"></i>Date</p>
+                            <p class="font-bold" id="travelDate"></p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-600 mb-1"><i class="fas fa-clock mr-1"></i>Departure</p>
+                            <p class="font-bold" id="departureTime"></p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-600 mb-1"><i class="fas fa-clock mr-1"></i>Arrival</p>
+                            <p class="font-bold" id="arrivalTime"></p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-600 mb-1"><i class="fas fa-chair mr-1"></i>Seats</p>
+                            <p class="font-bold" id="seatNumbers"></p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-4">Fare Class: <span id="travelClass" class="font-bold">-</span></p>
+
+                    <!-- Passengers -->
+                    <div class="mb-6">
+                        <h3 class="font-bold text-lg mb-3">Passenger Details</h3>
+                        <div id="passengersList" class="space-y-2">
+                            <!-- Passengers will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Payment Details -->
+                    <div class="border-t pt-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-gray-600">Base Fare</span>
+                            <span class="font-semibold">₹<span id="baseFare">0</span></span>
+                        </div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-gray-600">GST (5%)</span>
+                            <span class="font-semibold">₹<span id="gst">0</span></span>
+                        </div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-gray-600">Convenience Fee</span>
+                            <span class="font-semibold">₹<span id="convFee">0</span></span>
+                        </div>
+                        <div class="flex justify-between items-center pt-4 border-t">
+                            <span class="text-xl font-bold">Total Paid</span>
+                            <span class="text-2xl font-bold text-green-600">₹<span id="totalAmount">0</span></span>
+                        </div>
+                        <div class="mt-3 text-sm text-gray-600 space-y-1">
+                            <p>Payment Method: <span class="font-semibold" id="paymentMethod">-</span></p>
+                            <p>Transaction ID: <span class="font-semibold" id="transactionId">-</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                        <button onclick="downloadTicket()" class="px-6 py-3 bg-purple-600 text-white rounded-lg font-bold hover:bg-purple-700 transition">
+                            <i class="fas fa-download mr-2"></i>Download Ticket
+                        </button>
+                        <button onclick="shareTicket()" class="px-6 py-3 border-2 border-purple-600 text-purple-600 rounded-lg font-bold hover:bg-purple-50 transition">
+                            <i class="fas fa-share-alt mr-2"></i>Share Ticket
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Important Information -->
+            <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-6 mb-6">
+                <h3 class="font-bold text-yellow-800 mb-3">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>Important Information
+                </h3>
+                <ul class="space-y-2 text-sm text-yellow-800">
+                    <li class="flex items-start">
+                        <i class="fas fa-check-circle mr-2 mt-0.5"></i>
+                        <span>Please carry a valid ID proof during your journey</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check-circle mr-2 mt-0.5"></i>
+                        <span>Arrive at boarding point 15 minutes before departure</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check-circle mr-2 mt-0.5"></i>
+                        <span>Check your email for detailed ticket and boarding instructions</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check-circle mr-2 mt-0.5"></i>
+                        <span>For cancellations, visit 'My Bookings' section</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <a href="my-bookings.html" class="block px-8 py-4 bg-white text-purple-600 text-center rounded-xl font-bold shadow-lg hover:shadow-xl transition border-2 border-purple-600">
+                    <i class="fas fa-ticket-alt mr-2"></i>View All Bookings
+                </a>
+                <a href="home.html" class="block px-8 py-4 bg-gradient-to-r from-purple-600 to-purple-700 text-white text-center rounded-xl font-bold shadow-lg hover:shadow-xl transition">
+                    <i class="fas fa-home mr-2"></i>Book Another Trip
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="database.js"></script>
+    <script>
+        requireAuth();
+
+        // Get booking confirmation
+        const booking = JSON.parse(sessionStorage.getItem('bookingConfirmation') || 'null');
+        
+        if (!booking) {
+            window.location.href = 'home.html';
+        }
+
+        const safeBooking = booking || {
+            bookingId: '',
+            from: '',
+            to: '',
+            travelDate: new Date().toISOString(),
+            startTime: '',
+            endTime: '',
+            seats: [],
+            passengers: [],
+            baseAmount: 0,
+            gst: 0,
+            convenienceFee: 0,
+            totalAmount: 0,
+            userEmail: '',
+            userPhone: ''
+        };
+
+        // Display booking details
+        document.getElementById('bookingId').textContent = safeBooking.bookingId;
+        const refLabel = safeBooking.vehicleType === 'bus' ? 'Ticket' : 'PNR';
+        const refValue = safeBooking.bookingReference || safeBooking.pnr || safeBooking.ticketNumber || '-';
+        document.getElementById('bookingReference').textContent = `${refLabel}: ${refValue}`;
+        document.getElementById('fromCity').textContent = safeBooking.from;
+        document.getElementById('toCity').textContent = safeBooking.to;
+        document.getElementById('travelDate').textContent = new Date(safeBooking.travelDate).toLocaleDateString('en-IN', {
+            day: 'numeric', month: 'long', year: 'numeric'
+        });
+        document.getElementById('departureTime').textContent = safeBooking.startTime;
+        document.getElementById('arrivalTime').textContent = safeBooking.endTime;
+        document.getElementById('seatNumbers').textContent = safeBooking.vehicleType === 'bus'
+            ? safeBooking.seats.join(', ')
+            : 'Auto-assigned';
+        document.getElementById('travelClass').textContent = safeBooking.travelClass || safeBooking.category || '-';
+
+        // Display passengers
+        const passengersList = document.getElementById('passengersList');
+        passengersList.innerHTML = safeBooking.passengers.map((p, i) => `
+            <div class="flex items-center justify-between bg-gray-50 rounded-lg p-3">
+                <div>
+                    <p class="font-semibold">${p.name}</p>
+                    <p class="text-sm text-gray-600">${p.age} years, ${p.gender}</p>
+                </div>
+                <span class="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm font-semibold">
+                    ${safeBooking.vehicleType === 'bus' ? `Seat ${p.seat}` : 'Seat Auto-assigned'}
+                </span>
+            </div>
+        `).join('');
+
+        // Display payment details
+        document.getElementById('baseFare').textContent = safeBooking.baseAmount.toLocaleString();
+        document.getElementById('gst').textContent = safeBooking.gst.toLocaleString();
+        document.getElementById('convFee').textContent = safeBooking.convenienceFee.toLocaleString();
+        document.getElementById('totalAmount').textContent = safeBooking.totalAmount.toLocaleString();
+        document.getElementById('paymentMethod').textContent = safeBooking.paymentMethod || '-';
+        document.getElementById('transactionId').textContent = safeBooking.transactionId || '-';
+
+        // Confetti effect
+        function createConfetti() {
+            const colors = ['#667eea', '#764ba2', '#f59e0b', '#10b981', '#ef4444'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.top = '-10px';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+        }
+
+        // Download ticket as PDF
+        function downloadTicket() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+            const W = 210, margin = 18;
+            let y = 0;
+
+            // --- Header gradient bar ---
+            doc.setFillColor(103, 58, 183); // purple-700
+            doc.rect(0, 0, W, 28, 'F');
+
+            // Logo placeholder circle
+            doc.setFillColor(255, 255, 255, 0.2);
+            doc.setDrawColor(255,255,255);
+            doc.setLineWidth(0.8);
+            doc.circle(margin + 8, 14, 8, 'D');
+            doc.setFontSize(7);
+            doc.setTextColor(255,255,255);
+            doc.text('TH', margin + 5.5, 15.5);
+
+            // Title
+            doc.setFontSize(18);
+            doc.setFont('helvetica','bold');
+            doc.setTextColor(255, 255, 255);
+            doc.text('TravelHub India', margin + 21, 13);
+            doc.setFontSize(9);
+            doc.setFont('helvetica','normal');
+            doc.text('E-Ticket / Booking Confirmation', margin + 21, 21);
+
+            // Ticket type badge
+            const vType = (safeBooking.vehicleType || 'bus').toUpperCase();
+            doc.setFillColor(251, 146, 60); // orange-400
+            doc.roundedRect(W - margin - 22, 8, 22, 12, 3, 3, 'F');
+            doc.setFontSize(8);
+            doc.setFont('helvetica','bold');
+            doc.setTextColor(255,255,255);
+            doc.text(vType, W - margin - 11, 15.5, { align:'center' });
+
+            y = 38;
+
+            // --- Booking ID banner ---
+            doc.setFillColor(243, 244, 246); // gray-100
+            doc.roundedRect(margin, y, W - 2*margin, 16, 4, 4, 'F');
+            doc.setTextColor(103, 58, 183);
+            doc.setFontSize(11);
+            doc.setFont('helvetica','bold');
+            doc.text('Booking ID:', margin + 5, y + 10.5);
+            doc.setFontSize(13);
+            doc.text(safeBooking.bookingId || '-', margin + 36, y + 10.5);
+
+            const refLabel = safeBooking.vehicleType === 'bus' ? 'Ticket' : 'PNR';
+            const refValue = safeBooking.bookingReference || safeBooking.pnr || safeBooking.ticketNumber || '-';
+            doc.setFontSize(9);
+            doc.setFont('helvetica','normal');
+            doc.setTextColor(107, 114, 128);
+            doc.text(`${refLabel}: ${refValue}`, W - margin - 5, y + 10.5, { align: 'right' });
+
+            y += 24;
+
+            // --- Journey section ---
+            doc.setDrawColor(229, 231, 235);
+            doc.setLineWidth(0.4);
+            doc.line(margin, y, W - margin, y);
+            y += 6;
+
+            doc.setFontSize(10);
+            doc.setFont('helvetica','bold');
+            doc.setTextColor(31, 41, 55);
+            doc.text('Journey Details', margin, y);
+            y += 7;
+
+            // From → To row
+            doc.setFontSize(16);
+            doc.setTextColor(103, 58, 183);
+            doc.text(safeBooking.from || '-', margin, y + 7);
+            doc.setFontSize(10);
+            doc.setTextColor(156, 163, 175);
+            doc.text('→', margin + 38, y + 7);
+            doc.setFontSize(16);
+            doc.setTextColor(103, 58, 183);
+            doc.text(safeBooking.to || '-', margin + 46, y + 7);
+
+            // Status badge
+            doc.setFillColor(16, 185, 129);
+            doc.roundedRect(W - margin - 26, y + 0.5, 26, 10, 3, 3, 'F');
+            doc.setFontSize(8);
+            doc.setFont('helvetica','bold');
+            doc.setTextColor(255,255,255);
+            doc.text('CONFIRMED', W - margin - 13, y + 7, { align:'center' });
+
+            y += 18;
+
+            // Details grid — 4 columns
+            const cols = [margin, margin + 44, margin + 90, margin + 136];
+            const labels = ['Date', 'Departure', 'Arrival', 'Seat(s)'];
+            const values = [
+                new Date(safeBooking.travelDate).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }),
+                safeBooking.startTime || '-',
+                safeBooking.endTime || '-',
+                safeBooking.vehicleType === 'bus'
+                    ? (safeBooking.seats || []).join(', ') || '-'
+                    : 'Auto-assigned'
+            ];
+            labels.forEach((lbl, i) => {
+                doc.setFontSize(7.5);
+                doc.setFont('helvetica','normal');
+                doc.setTextColor(107, 114, 128);
+                doc.text(lbl, cols[i], y);
+                doc.setFontSize(10);
+                doc.setFont('helvetica','bold');
+                doc.setTextColor(31, 41, 55);
+                doc.text(String(values[i]), cols[i], y + 6);
+            });
+
+            y += 16;
+
+            // Fare class
+            if (safeBooking.travelClass || safeBooking.category) {
+                doc.setFontSize(8);
+                doc.setFont('helvetica','normal');
+                doc.setTextColor(107,114,128);
+                doc.text('Fare Class:', margin, y);
+                doc.setFont('helvetica','bold');
+                doc.setTextColor(31,41,55);
+                doc.text(safeBooking.travelClass || safeBooking.category || '-', margin + 22, y);
+                y += 8;
+            }
+
+            y += 4;
+            doc.setDrawColor(229, 231, 235);
+            doc.line(margin, y, W - margin, y);
+            y += 8;
+
+            // --- Passengers ---
+            doc.setFontSize(10);
+            doc.setFont('helvetica','bold');
+            doc.setTextColor(31, 41, 55);
+            doc.text('Passenger Details', margin, y);
+            y += 7;
+
+            (safeBooking.passengers || []).forEach((p, i) => {
+                const seatInfo = safeBooking.vehicleType === 'bus' ? `Seat ${p.seat || '-'}` : 'Auto-assigned';
+                const rowBg = i % 2 === 0 ? [249, 250, 251] : [243, 244, 246];
+                doc.setFillColor(...rowBg);
+                doc.roundedRect(margin, y - 3, W - 2*margin, 10, 2, 2, 'F');
+                doc.setFontSize(9);
+                doc.setFont('helvetica','bold');
+                doc.setTextColor(31, 41, 55);
+                doc.text(`${i+1}. ${p.name || '-'}`, margin + 4, y + 4);
+                doc.setFont('helvetica','normal');
+                doc.setTextColor(107, 114, 128);
+                doc.text(`${p.age} yrs, ${p.gender}`, margin + 70, y + 4);
+                doc.setFillColor(224, 231, 255);
+                doc.roundedRect(W - margin - 35, y - 1.5, 35, 7, 2, 2, 'F');
+                doc.setFontSize(8);
+                doc.setTextColor(103, 58, 183);
+                doc.setFont('helvetica','bold');
+                doc.text(seatInfo, W - margin - 17.5, y + 3.5, { align:'center' });
+                y += 12;
+            });
+
+            y += 4;
+            doc.setDrawColor(229, 231, 235);
+            doc.line(margin, y, W - margin, y);
+            y += 8;
+
+            // --- Payment summary ---
+            doc.setFontSize(10);
+            doc.setFont('helvetica','bold');
+            doc.setTextColor(31, 41, 55);
+            doc.text('Payment Summary', margin, y);
+            y += 7;
+
+            const payRows = [
+                ['Base Fare', `Rs. ${Number(safeBooking.baseAmount||0).toLocaleString('en-IN')}`],
+                ['GST (5%)', `Rs. ${Number(safeBooking.gst||0).toLocaleString('en-IN')}`],
+                ['Convenience Fee', `Rs. ${Number(safeBooking.convenienceFee||0).toLocaleString('en-IN')}`],
+            ];
+            payRows.forEach(([label, val]) => {
+                doc.setFontSize(9);
+                doc.setFont('helvetica','normal');
+                doc.setTextColor(75, 85, 99);
+                doc.text(label, margin, y);
+                doc.text(val, W - margin, y, { align:'right' });
+                y += 7;
+            });
+
+            // Total row
+            doc.setFillColor(103, 58, 183);
+            doc.roundedRect(margin, y, W - 2*margin, 11, 3, 3, 'F');
+            doc.setFontSize(10);
+            doc.setFont('helvetica','bold');
+            doc.setTextColor(255, 255, 255);
+            doc.text('Total Paid', margin + 5, y + 7.5);
+            doc.text(`Rs. ${Number(safeBooking.totalAmount||0).toLocaleString('en-IN')}`, W - margin - 5, y + 7.5, { align:'right' });
+            y += 18;
+
+            // Payment method & transaction id
+            doc.setFontSize(8.5);
+            doc.setFont('helvetica','normal');
+            doc.setTextColor(107, 114, 128);
+            doc.text(`Payment Method: ${safeBooking.paymentMethod || '-'}`, margin, y);
+            y += 6;
+            doc.text(`Transaction ID: ${safeBooking.transactionId || '-'}`, margin, y);
+            y += 6;
+            doc.text(`Issued At: ${new Date().toLocaleString('en-IN')}`, margin, y);
+            y += 10;
+
+            // --- Important info box ---
+            doc.setDrawColor(234, 179, 8);
+            doc.setFillColor(254, 252, 232);
+            doc.setLineWidth(0.5);
+            doc.roundedRect(margin, y, W - 2*margin, 28, 3, 3, 'FD');
+            doc.setFontSize(9);
+            doc.setFont('helvetica','bold');
+            doc.setTextColor(133, 77, 14);
+            doc.text('Important Information', margin + 5, y + 8);
+            doc.setFont('helvetica','normal');
+            doc.setFontSize(8);
+            const tips = [
+                '• Carry a valid government-issued photo ID during your journey.',
+                '• Arrive at the boarding point at least 15 minutes before departure.',
+                '• This e-ticket is valid only for the date and route mentioned above.'
+            ];
+            tips.forEach((tip, i) => {
+                doc.text(tip, margin + 5, y + 15 + i * 5);
+            });
+            y += 36;
+
+            // --- Footer ---
+            doc.setDrawColor(229, 231, 235);
+            doc.line(margin, y, W - margin, y);
+            y += 6;
+            doc.setFontSize(7.5);
+            doc.setTextColor(156, 163, 175);
+            doc.setFont('helvetica','normal');
+            doc.text('TravelHub India | support@travelhub.in | 1800-123-4567 | travelhub.in', W/2, y, { align:'center' });
+
+            doc.save(`ticket-${safeBooking.bookingId || 'travelhub'}.pdf`);
+        }
+
+        // Share ticket (simulated)
+        function shareTicket() {
+            const text = `My TravelHub booking is confirmed!\nBooking ID: ${safeBooking.bookingId}\n${safeBooking.from} → ${safeBooking.to}\nDate: ${new Date(safeBooking.travelDate).toLocaleDateString('en-IN')}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'TravelHub Booking',
+                    text: text
+                });
+            } else {
+                alert('Share feature:\n\n' + text);
+            }
+        }
+
+        // Trigger confetti on load
+        createConfetti();
+
+        // Send email notification (simulated)
+        console.log('Email sent to:', safeBooking.userEmail);
+        console.log('SMS sent to:', safeBooking.userPhone);
+    </script>
+</body>
+</html>

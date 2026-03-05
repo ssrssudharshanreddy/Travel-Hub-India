@@ -1,0 +1,511 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - TravelHub India</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .bg-pattern {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        .step-indicator {
+            transition: all 0.3s ease;
+        }
+        .step-indicator.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .step-indicator.completed {
+            background: #10b981;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-pattern min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-2xl">
+        
+        <!-- Logo and Title -->
+        <div class="text-center mb-8">
+            <div class="mb-4"><span class="w-20 h-20 rounded-2xl overflow-hidden mx-auto ring-4 ring-white/40 shadow-2xl block"><img src="https://res.cloudinary.com/dlsf5iyct/image/upload/v1771428505/ChatGPT_Image_Feb_18_2026_08_53_28_PM_asdfghjk_bmefnx.png" alt="TravelHub India logo" class="h-full w-full object-cover object-center scale-[1.35] transition-transform duration-300 hover:scale-[1.5]"></span><p class="text-3xl font-bold text-white mt-3">TravelHub India</p></div>
+            <h1 class="text-4xl font-bold text-white mb-2">Create Account</h1>
+            <p class="text-gray-200">Start your journey with us today</p>
+        </div>
+
+        <!-- Signup Card -->
+        <div class="glass-effect rounded-2xl shadow-2xl p-8">
+            
+            <!-- Step Indicators -->
+            <div class="flex items-center justify-center mb-8">
+                <div class="flex items-center space-x-4">
+                    <div class="step-indicator active w-10 h-10 rounded-full flex items-center justify-center font-bold" id="step1Indicator">1</div>
+                    <div class="w-16 h-1 bg-gray-300" id="line1"></div>
+                    <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center font-bold bg-gray-300" id="step2Indicator">2</div>
+                    <div class="w-16 h-1 bg-gray-300" id="line2"></div>
+                    <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center font-bold bg-gray-300" id="step3Indicator">3</div>
+                </div>
+            </div>
+
+            <!-- Alert Box -->
+            <div id="alertBox" class="hidden mb-6 p-4 rounded-lg">
+                <p id="alertMessage" class="text-sm font-medium"></p>
+            </div>
+
+            <!-- STEP 1: Personal Information -->
+            <div id="step1" class="step-content">
+                <h3 class="text-xl font-bold text-gray-800 mb-6">Personal Information</h3>
+                <form id="step1Form">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2">First Name *</label>
+                            <input type="text" id="firstName" placeholder="First Name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" required>
+                            <p id="firstNameError" class="text-red-500 text-xs mt-1 hidden"></p>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2">Last Name *</label>
+                            <input type="text" id="lastName" placeholder="Last Name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" required>
+                            <p id="lastNameError" class="text-red-500 text-xs mt-1 hidden"></p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2">Date of Birth *</label>
+                            <input type="date" id="dob" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" required>
+                            <p id="dobError" class="text-red-500 text-xs mt-1 hidden"></p>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2">Gender *</label>
+                            <select id="gender" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" required>
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <p id="genderError" class="text-red-500 text-xs mt-1 hidden"></p>
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">State *</label>
+                        <select id="state" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" required>
+                            <option value="">Select State</option>
+                            <option value="Andhra Pradesh">Andhra Pradesh</option>
+                            <option value="Delhi">Delhi</option>
+                            <option value="Gujarat">Gujarat</option>
+                            <option value="Karnataka">Karnataka</option>
+                            <option value="Kerala">Kerala</option>
+                            <option value="Maharashtra">Maharashtra</option>
+                            <option value="Punjab">Punjab</option>
+                            <option value="Rajasthan">Rajasthan</option>
+                            <option value="Tamil Nadu">Tamil Nadu</option>
+                            <option value="Telangana">Telangana</option>
+                            <option value="Uttar Pradesh">Uttar Pradesh</option>
+                            <option value="West Bengal">West Bengal</option>
+                        </select>
+                        <p id="stateError" class="text-red-500 text-xs mt-1 hidden"></p>
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-purple-600 to-purple-700 text-white py-3 rounded-lg font-bold shadow-lg hover:shadow-xl transition">
+                        Next Step <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- STEP 2: Contact Information -->
+            <div id="step2" class="step-content hidden">
+                <h3 class="text-xl font-bold text-gray-800 mb-6">Contact Information</h3>
+                <form id="step2Form">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Email Address *</label>
+                        <input type="email" id="email" placeholder="Enter your email address" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" required>
+                        <p id="emailError" class="text-red-500 text-xs mt-1 hidden"></p>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Mobile Number *</label>
+                        <div class="flex">
+                            <span class="inline-flex items-center px-3 border border-r-0 border-gray-300 bg-gray-50 rounded-l-lg">
+                                <span class="text-gray-600">+91</span>
+                            </span>
+                            <input type="tel" id="phone" placeholder="9876543210" maxlength="10" class="w-full px-4 py-3 border border-gray-300 rounded-r-lg focus:ring-2 focus:ring-purple-500" required>
+                        </div>
+                        <p id="phoneError" class="text-red-500 text-xs mt-1 hidden"></p>
+                    </div>
+                    <div class="flex gap-4">
+                        <button type="button" id="backToStep1" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-bold hover:bg-gray-300 transition">
+                            <i class="fas fa-arrow-left mr-2"></i>Back
+                        </button>
+                        <button type="submit" class="flex-1 bg-gradient-to-r from-purple-600 to-purple-700 text-white py-3 rounded-lg font-bold shadow-lg hover:shadow-xl transition">
+                            Next Step <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- STEP 3: Security -->
+            <div id="step3" class="step-content hidden">
+                <h3 class="text-xl font-bold text-gray-800 mb-6">Create Password</h3>
+                <form id="step3Form">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Password *</label>
+                        <div class="relative">
+                            <input type="password" id="password" placeholder="Create a strong password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" required>
+                            <button type="button" id="togglePassword" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                <i class="fas fa-eye" id="eyeIcon"></i>
+                            </button>
+                        </div>
+                        <div class="mt-2 h-2 bg-gray-200 rounded-full">
+                            <div id="strengthBar" class="h-full rounded-full transition-all duration-300"></div>
+                        </div>
+                        <p id="strengthText" class="text-xs text-gray-500 mt-1">Password strength: Weak</p>
+                        <p id="passwordError" class="text-red-500 text-xs mt-1 hidden"></p>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Confirm Password *</label>
+                        <div class="relative">
+                            <input type="password" id="confirmPassword" placeholder="Re-enter your password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" required>
+                            <button type="button" id="toggleConfirmPassword" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                <i class="fas fa-eye" id="eyeConfirmIcon"></i>
+                            </button>
+                        </div>
+                        <p id="confirmError" class="text-red-500 text-xs mt-1 hidden"></p>
+                    </div>
+                    
+                    <!-- Password Requirements -->
+                    <div class="bg-gray-50 p-4 rounded-lg mb-4">
+                        <p class="text-xs font-medium text-gray-700 mb-2">Password must contain:</p>
+                        <ul class="text-xs text-gray-600 space-y-1">
+                            <li id="req1"><i class="fas fa-circle text-gray-400 text-[6px] mr-2"></i>At least 8 characters</li>
+                            <li id="req2"><i class="fas fa-circle text-gray-400 text-[6px] mr-2"></i>One uppercase letter</li>
+                            <li id="req3"><i class="fas fa-circle text-gray-400 text-[6px] mr-2"></i>One lowercase letter</li>
+                            <li id="req4"><i class="fas fa-circle text-gray-400 text-[6px] mr-2"></i>One number</li>
+                        </ul>
+                    </div>
+
+                    <!-- Terms Checkbox -->
+                    <div class="mb-6">
+                        <label class="flex items-start">
+                            <input type="checkbox" id="terms" class="mt-1 w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500" required>
+                            <span class="ml-2 text-sm text-gray-700">
+                                I agree to the <a href="terms.html" class="text-purple-600 hover:underline">Terms & Conditions</a> and <a href="privacy.html" class="text-purple-600 hover:underline">Privacy Policy</a>
+                            </span>
+                        </label>
+                        <p id="termsError" class="text-red-500 text-xs mt-1 hidden"></p>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button type="button" id="backToStep2" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-bold hover:bg-gray-300 transition">
+                            <i class="fas fa-arrow-left mr-2"></i>Back
+                        </button>
+                        <button type="submit" id="signupBtn" class="flex-1 bg-gradient-to-r from-purple-600 to-purple-700 text-white py-3 rounded-lg font-bold shadow-lg hover:shadow-xl transition">
+                            <span id="btnText">Create Account</span>
+                            <i class="fas fa-spinner fa-spin ml-2 hidden" id="btnSpinner"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Already have account -->
+            <p class="text-center text-sm text-gray-600 mt-6">
+                Already have an account? 
+                <a href="login.html" class="text-purple-600 hover:text-purple-700 font-bold">Login</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="database.js"></script>
+    <script>
+        let currentStep = 1;
+        let formData = {};
+
+        // Show step
+        function showStep(step) {
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.add('hidden');
+            
+            document.getElementById('step' + step).classList.remove('hidden');
+            
+            // Update indicators
+            for (let i = 1; i <= 3; i++) {
+                const indicator = document.getElementById('step' + i + 'Indicator');
+                const line = document.getElementById('line' + i);
+                
+                if (i < step) {
+                    indicator.classList.add('completed');
+                    indicator.classList.remove('active');
+                    if (line) line.classList.add('bg-green-500');
+                } else if (i === step) {
+                    indicator.classList.add('active');
+                    indicator.classList.remove('completed');
+                } else {
+                    indicator.classList.remove('active', 'completed');
+                    if (line) line.classList.remove('bg-green-500');
+                }
+            }
+            
+            currentStep = step;
+        }
+
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('alertBox');
+            const alertMessage = document.getElementById('alertMessage');
+            
+            alertBox.classList.remove('hidden', 'bg-red-100', 'bg-green-100', 'text-red-700', 'text-green-700');
+            
+            if (type === 'error') {
+                alertBox.classList.add('bg-red-100', 'text-red-700');
+            } else {
+                alertBox.classList.add('bg-green-100', 'text-green-700');
+            }
+            
+            alertMessage.textContent = message;
+            
+            setTimeout(() => alertBox.classList.add('hidden'), 5000);
+        }
+
+        function showError(inputId, errorId, message) {
+            const input = document.getElementById(inputId);
+            const error = document.getElementById(errorId);
+            input.classList.add('border-red-500');
+            error.textContent = message;
+            error.classList.remove('hidden');
+        }
+
+        function clearError(inputId, errorId) {
+            const input = document.getElementById(inputId);
+            const error = document.getElementById(errorId);
+            input.classList.remove('border-red-500');
+            error.classList.add('hidden');
+        }
+
+        // Step 1 Form
+        document.getElementById('step1Form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const dob = document.getElementById('dob').value;
+            const gender = document.getElementById('gender').value;
+            const state = document.getElementById('state').value;
+            
+            let isValid = true;
+            
+            // Validate first name
+            const fnValidation = validateName(firstName, 'First name');
+            if (!fnValidation.isValid) {
+                showError('firstName', 'firstNameError', fnValidation.message);
+                isValid = false;
+            } else {
+                clearError('firstName', 'firstNameError');
+            }
+            
+            // Validate last name
+            const lnValidation = validateName(lastName, 'Last name');
+            if (!lnValidation.isValid) {
+                showError('lastName', 'lastNameError', lnValidation.message);
+                isValid = false;
+            } else {
+                clearError('lastName', 'lastNameError');
+            }
+            
+            if (!dob) {
+                showError('dob', 'dobError', 'Date of birth is required');
+                isValid = false;
+            } else {
+                clearError('dob', 'dobError');
+            }
+            
+            if (!gender) {
+                showError('gender', 'genderError', 'Please select gender');
+                isValid = false;
+            } else {
+                clearError('gender', 'genderError');
+            }
+            
+            if (!state) {
+                showError('state', 'stateError', 'Please select state');
+                isValid = false;
+            } else {
+                clearError('state', 'stateError');
+            }
+            
+            if (isValid) {
+                formData = { firstName, lastName, dob, gender, state };
+                showStep(2);
+            }
+        });
+
+        // Step 2 Form
+        document.getElementById('step2Form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            
+            let isValid = true;
+            
+            const emailValidation = validateEmail(email);
+            if (!emailValidation.isValid) {
+                showError('email', 'emailError', emailValidation.message);
+                isValid = false;
+            } else {
+                clearError('email', 'emailError');
+            }
+            
+            const phoneValidation = validatePhone(phone);
+            if (!phoneValidation.isValid) {
+                showError('phone', 'phoneError', phoneValidation.message);
+                isValid = false;
+            } else {
+                clearError('phone', 'phoneError');
+            }
+            
+            if (isValid) {
+                formData.email = email;
+                formData.phone = '+91' + phoneValidation.cleanPhone;
+                showStep(3);
+            }
+        });
+
+        // Step 3 Form
+        document.getElementById('step3Form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const terms = document.getElementById('terms').checked;
+            
+            let isValid = true;
+            
+            const passwordValidation = validatePassword(password);
+            if (!passwordValidation.isValid) {
+                showError('password', 'passwordError', passwordValidation.message);
+                isValid = false;
+            } else {
+                clearError('password', 'passwordError');
+            }
+            
+            if (password !== confirmPassword) {
+                showError('confirmPassword', 'confirmError', 'Passwords do not match');
+                isValid = false;
+            } else {
+                clearError('confirmPassword', 'confirmError');
+            }
+            
+            if (!terms) {
+                showError('terms', 'termsError', 'Please accept terms and conditions');
+                isValid = false;
+            } else {
+                clearError('terms', 'termsError');
+            }
+            
+            if (isValid) {
+                const btnText = document.getElementById('btnText');
+                const btnSpinner = document.getElementById('btnSpinner');
+                const signupBtn = document.getElementById('signupBtn');
+                
+                btnText.textContent = 'Creating...';
+                btnSpinner.classList.remove('hidden');
+                signupBtn.disabled = true;
+                
+                formData.password = password;
+                
+                setTimeout(() => {
+                    const result = registerUser(formData);
+                    
+                    btnText.textContent = 'Create Account';
+                    btnSpinner.classList.add('hidden');
+                    signupBtn.disabled = false;
+                    
+                    if (result.success) {
+                        showAlert('Account created successfully! Redirecting to login...', 'success');
+                        setTimeout(() => {
+                            window.location.href = 'login.html';
+                        }, 2000);
+                    } else {
+                        showAlert(result.message, 'error');
+                    }
+                }, 1500);
+            }
+        });
+
+        // Back buttons
+        document.getElementById('backToStep1').addEventListener('click', () => showStep(1));
+        document.getElementById('backToStep2').addEventListener('click', () => showStep(2));
+
+        // Toggle password
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eyeIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            }
+        });
+
+        // Toggle confirm password
+        document.getElementById('toggleConfirmPassword').addEventListener('click', function() {
+            const confirmPasswordInput = document.getElementById('confirmPassword');
+            const eyeConfirmIcon = document.getElementById('eyeConfirmIcon');
+            
+            if (confirmPasswordInput.type === 'password') {
+                confirmPasswordInput.type = 'text';
+                eyeConfirmIcon.classList.remove('fa-eye');
+                eyeConfirmIcon.classList.add('fa-eye-slash');
+            } else {
+                confirmPasswordInput.type = 'password';
+                eyeConfirmIcon.classList.remove('fa-eye-slash');
+                eyeConfirmIcon.classList.add('fa-eye');
+            }
+        });
+
+        // Password strength
+        document.getElementById('password').addEventListener('input', function() {
+            const password = this.value;
+            const validation = validatePassword(password);
+            const strengthBar = document.getElementById('strengthBar');
+            const strengthText = document.getElementById('strengthText');
+            
+            if (validation.strength <= 2) {
+                strengthBar.className = 'h-full rounded-full transition-all duration-300 bg-red-500';
+                strengthBar.style.width = '33%';
+                strengthText.textContent = 'Password strength: Weak';
+                strengthText.className = 'text-xs text-red-500 mt-1';
+            } else if (validation.strength === 3) {
+                strengthBar.className = 'h-full rounded-full transition-all duration-300 bg-yellow-500';
+                strengthBar.style.width = '66%';
+                strengthText.textContent = 'Password strength: Medium';
+                strengthText.className = 'text-xs text-yellow-500 mt-1';
+            } else {
+                strengthBar.className = 'h-full rounded-full transition-all duration-300 bg-green-500';
+                strengthBar.style.width = '100%';
+                strengthText.textContent = 'Password strength: Strong';
+                strengthText.className = 'text-xs text-green-500 mt-1';
+            }
+            
+            // Update requirements
+            document.getElementById('req1').className = validation.requirements.length ? 'text-green-600' : 'text-gray-600';
+            document.getElementById('req2').className = validation.requirements.uppercase ? 'text-green-600' : 'text-gray-600';
+            document.getElementById('req3').className = validation.requirements.lowercase ? 'text-green-600' : 'text-gray-600';
+            document.getElementById('req4').className = validation.requirements.number ? 'text-green-600' : 'text-gray-600';
+        });
+    </script>
+</body>
+</html>
+
+
+

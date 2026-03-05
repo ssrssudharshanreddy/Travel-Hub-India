@@ -1,0 +1,420 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - TravelHub India</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .search-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        .vehicle-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3"><span class="h-12 w-12 rounded-xl overflow-hidden ring-2 ring-orange-300 shadow-lg"><img src="https://res.cloudinary.com/dlsf5iyct/image/upload/v1771428505/ChatGPT_Image_Feb_18_2026_08_53_28_PM_asdfghjk_bmefnx.png" alt="TravelHub India logo" class="h-full w-full object-cover object-center scale-[1.35] transition-transform duration-300 hover:scale-[1.5]"></span><span class="text-2xl font-bold bg-gradient-to-r from-orange-500 to-green-600 text-transparent bg-clip-text">TravelHub India</span></div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="home.html" class="text-purple-600 font-semibold">Home</a>
+                    <a href="my-bookings.html" class="text-gray-700 hover:text-purple-600 transition">My Bookings</a>
+                    <a href="profile.html" class="text-gray-700 hover:text-purple-600 transition">Profile</a>
+                    <div class="relative">
+                        <button id="userMenuBtn" type="button" class="flex items-center space-x-2 text-purple-600 font-medium hover:text-purple-700">
+                            <i class="fas fa-user-circle text-3xl"></i>
+                            <span id="userName">User</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </button>
+                        <div id="userDropdownMenu" class="absolute right-0 mt-3 w-60 bg-white rounded-xl shadow-2xl py-2 hidden border border-gray-100 overflow-hidden z-50">
+                            <a href="profile.html" class="block px-5 py-3 text-gray-700 hover:bg-gray-50 text-base">
+                                <i class="fas fa-user mr-3 text-lg"></i>My Profile
+                            </a>
+                            <a href="my-bookings.html" class="block px-5 py-3 text-gray-700 hover:bg-gray-50 text-base">
+                                <i class="fas fa-ticket-alt mr-3 text-lg"></i>My Bookings
+                            </a>
+                            <hr class="my-2 border-gray-200">
+                            <a href="#" onclick="logoutUser()" class="block px-5 py-3 text-red-600 hover:bg-red-50 text-base">
+                                <i class="fas fa-sign-out-alt mr-3 text-lg"></i>Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <button class="md:hidden text-gray-700" id="mobileMenuBtn">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section with Search -->
+    <section class="hero-section py-16">
+        <div class="container mx-auto px-4">
+            <!-- Welcome Message -->
+            <div class="text-center mb-8">
+                <h1 class="text-4xl md:text-5xl font-bold text-white mb-3">
+                    Welcome, <span id="userWelcome">Traveler</span>
+                </h1>
+                <p class="text-xl text-white/90">Where would you like to go today?</p>
+                <p class="text-sm text-white/80 mt-2"><i class="fas fa-shield-alt mr-1"></i>Secure booking with live inventory and instant confirmation</p>
+            </div>
+
+            <!-- Search Card -->
+            <div class="search-card rounded-2xl shadow-2xl p-6 md:p-8 max-w-4xl mx-auto">
+                
+                <!-- Vehicle Type Tabs -->
+                <div class="flex gap-2 mb-6 overflow-x-auto">
+                    <button class="vehicle-tab active px-6 py-3 rounded-lg font-semibold transition whitespace-nowrap" data-type="buses">
+                        <i class="fas fa-bus mr-2"></i>Buses
+                    </button>
+                    <button class="vehicle-tab px-6 py-3 rounded-lg font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition whitespace-nowrap" data-type="trains">
+                        <i class="fas fa-train mr-2"></i>Trains
+                    </button>
+                    <button class="vehicle-tab px-6 py-3 rounded-lg font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition whitespace-nowrap" data-type="flights">
+                        <i class="fas fa-plane mr-2"></i>Flights
+                    </button>
+                </div>
+
+                <!-- Search Form -->
+                <form id="searchForm">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                        <!-- From -->
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2">From</label>
+                            <div class="relative">
+                                <i class="fas fa-map-marker-alt absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                                <input 
+                                    type="text" 
+                                    id="fromInput"
+                                    placeholder="Enter city"
+                                    class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <!-- To -->
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2">To</label>
+                            <div class="relative">
+                                <i class="fas fa-map-marker-alt absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                                <input 
+                                    type="text" 
+                                    id="toInput"
+                                    placeholder="Enter city"
+                                    class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Date -->
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2">Travel Date</label>
+                            <div class="relative">
+                                <i class="fas fa-calendar-alt absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                                <input 
+                                    type="date" 
+                                    id="dateInput"
+                                    class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Search Button -->
+                        <div class="flex items-end">
+                            <button 
+                                type="submit"
+                                class="w-full bg-gradient-to-r from-orange-500 to-orange-600 text-white py-3 rounded-lg font-bold shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5"
+                            >
+                                <i class="fas fa-search mr-2"></i>Search
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Swap Button -->
+                    <div class="flex justify-center">
+                        <button 
+                            type="button"
+                            id="swapBtn"
+                            class="text-purple-600 hover:text-purple-700 font-medium text-sm"
+                        >
+                            <i class="fas fa-exchange-alt mr-1"></i>Swap Cities
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Routes Section -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800">Popular Routes</h2>
+                <a href="#" class="text-purple-600 hover:text-purple-700 font-medium">View All</a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="popularRoutesContainer">
+                <!-- Popular routes will be dynamically loaded -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Recent Bookings Section -->
+    <section class="py-16 bg-gray-50" id="recentBookingsSection">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800">Recent Bookings</h2>
+                <a href="my-bookings.html" class="text-purple-600 hover:text-purple-700 font-medium">View All</a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="recentBookingsContainer">
+                <!-- Recent bookings will be dynamically loaded -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4"><span class="h-12 w-12 rounded-xl overflow-hidden ring-2 ring-orange-300 shadow-lg"><img src="https://res.cloudinary.com/dlsf5iyct/image/upload/v1771428505/ChatGPT_Image_Feb_18_2026_08_53_28_PM_asdfghjk_bmefnx.png" alt="TravelHub India logo" class="h-full w-full object-cover object-center scale-[1.35] transition-transform duration-300 hover:scale-[1.5]"></span><span class="text-xl font-bold text-white">TravelHub India</span></div>
+                    <p class="text-gray-400">Your trusted travel partner across India.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="home.html" class="hover:text-white transition">Home</a></li>
+                        <li><a href="my-bookings.html" class="hover:text-white transition">My Bookings</a></li>
+                        <li><a href="profile.html" class="hover:text-white transition">Profile</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Support</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="help-center.html" class="hover:text-white transition">Help Center</a></li>
+                        <li><a href="contact.html" class="hover:text-white transition">Contact Us</a></li>
+                        <li><a href="terms.html" class="hover:text-white transition">Terms & Conditions</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Contact</h4>
+                    <p class="text-gray-400">
+                        <i class="fas fa-phone mr-2"></i>1800-123-4567<br>
+                        <i class="fas fa-envelope mr-2"></i>support@travelhub.in
+                    </p>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 text-center text-gray-400">
+                <p>&copy; 2026 TravelHub India. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="auth.js"></script>
+    <script src="database.js"></script>
+    <script>
+        // Check authentication
+        requireAuth();
+
+        const user = getCurrentUser() || { userId: '', userName: 'Traveler' };
+        const firstName = (user.userName || 'Traveler').split(' ')[0];
+        document.getElementById('userName').textContent = firstName;
+        document.getElementById('userWelcome').textContent = firstName;
+
+        let selectedVehicleType = 'buses';
+
+        // Set minimum date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('dateInput').min = today;
+        document.getElementById('dateInput').value = today;
+
+        // Vehicle Tab Selection (original tab-based selection)
+        document.querySelectorAll('.vehicle-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.vehicle-tab').forEach(t => {
+                    t.classList.remove('active');
+                    t.classList.add('bg-gray-100', 'text-gray-700');
+                });
+                this.classList.add('active');
+                this.classList.remove('bg-gray-100', 'text-gray-700');
+                selectedVehicleType = this.dataset.type;
+            });
+        });
+
+        // From/To input sanitization: allow letters and spaces only
+        function sanitizeCityInput(el) {
+            if (!el) return;
+            el.addEventListener('input', function() {
+                this.value = this.value.replace(/[^a-zA-Z\s]/g, '');
+            });
+            el.addEventListener('blur', function() {
+                this.value = this.value.trim().replace(/\s+/g, ' ');
+            });
+        }
+        sanitizeCityInput(document.getElementById('fromInput'));
+        sanitizeCityInput(document.getElementById('toInput'));
+
+        // Swap Cities
+        document.getElementById('swapBtn').addEventListener('click', function() {
+            const from = document.getElementById('fromInput').value;
+            const to = document.getElementById('toInput').value;
+            document.getElementById('fromInput').value = to;
+            document.getElementById('toInput').value = from;
+        });
+
+        // Search Form Submit
+        document.getElementById('searchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const from = document.getElementById('fromInput').value.trim();
+            const to = document.getElementById('toInput').value.trim();
+            const date = document.getElementById('dateInput').value;
+            
+            if (!from || !to || !date) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            // Validate From/To contain only letters and spaces
+            const lettersOnly = /^[A-Za-z\s]+$/;
+            if (!lettersOnly.test(from) || !lettersOnly.test(to)) {
+                alert('From and To must contain only letters and spaces');
+                return;
+            }
+            
+            // Determine transport type from selected tab and store search params
+            const type = selectedVehicleType;
+            sessionStorage.setItem('searchParams', JSON.stringify({ from, to, date, type }));
+            
+            window.location.href = 'search-results.html';
+        });
+
+        // Load Popular Routes
+        function loadPopularRoutes() {
+            const dynamicRoutes = typeof getTopRoutes === 'function' ? getTopRoutes(6) : [];
+            const routes = dynamicRoutes.length
+                ? dynamicRoutes.map(r => {
+                    const [from, to] = String(r.route || '').split('->').map(x => x.trim());
+                    return { from, to, price: Math.round((r.revenue || 0) / Math.max(1, r.bookings || 1)), icon: 'train' };
+                })
+                : [
+                    { from: 'Delhi', to: 'Mumbai', price: 1850, icon: 'train' },
+                    { from: 'Bangalore', to: 'Chennai', price: 580, icon: 'train' },
+                    { from: 'Delhi', to: 'Jaipur', price: 450, icon: 'bus' },
+                    { from: 'Mumbai', to: 'Goa', price: 4200, icon: 'plane' },
+                    { from: 'Hyderabad', to: 'Bangalore', price: 950, icon: 'bus' },
+                    { from: 'Chennai', to: 'Bangalore', price: 850, icon: 'bus' }
+                ];
+
+            const container = document.getElementById('popularRoutesContainer');
+            container.innerHTML = routes.map(route => `
+                <div class="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition cursor-pointer" onclick="quickSearch('${route.from}', '${route.to}')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h4 class="text-lg font-bold">${route.from}</h4>
+                            <p class="text-gray-500 text-sm">From</p>
+                        </div>
+                        <i class="fas fa-${route.icon} text-purple-500 text-2xl"></i>
+                        <div class="text-right">
+                            <h4 class="text-lg font-bold">${route.to}</h4>
+                            <p class="text-gray-500 text-sm">To</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">Starting from</span>
+                        <span class="text-orange-600 font-bold text-lg">₹${route.price.toLocaleString()}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function quickSearch(from, to) {
+            document.getElementById('fromInput').value = from;
+            document.getElementById('toInput').value = to;
+            document.getElementById('searchForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Load Recent Bookings
+        function loadRecentBookings() {
+            const bookings = getUserBookings(user.userId);
+            const recentBookings = bookings.slice(0, 3);
+
+            if (recentBookings.length === 0) {
+                document.getElementById('recentBookingsSection').style.display = 'none';
+                return;
+            }
+
+            const container = document.getElementById('recentBookingsContainer');
+            container.innerHTML = recentBookings.map(booking => `
+                <div class="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 bg-${booking.status === 'confirmed' ? 'green' : 'red'}-100 text-${booking.status === 'confirmed' ? 'green' : 'red'}-700 rounded-full text-xs font-semibold">
+                            ${booking.status.toUpperCase()}
+                        </span>
+                        <span class="text-sm text-gray-500">${booking.bookingId}</span>
+                    </div>
+                    <div class="mb-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-lg">${booking.from}</span>
+                            <i class="fas fa-arrow-right text-gray-400"></i>
+                            <span class="font-bold text-lg">${booking.to}</span>
+                        </div>
+                        <p class="text-sm text-gray-600">
+                            <i class="fas fa-calendar mr-1"></i>${new Date(booking.travelDate).toLocaleDateString('en-IN')}
+                            <i class="fas fa-clock ml-3 mr-1"></i>${booking.startTime}
+                        </p>
+                    </div>
+                    <div class="flex justify-between items-center pt-4 border-t">
+                        <span class="text-gray-600">Total: <span class="font-bold text-lg">₹${booking.totalAmount.toLocaleString()}</span></span>
+                        <a href="my-bookings.html" class="text-purple-600 hover:text-purple-700 font-medium text-sm">
+                            View Details <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Initialize
+        loadPopularRoutes();
+        loadRecentBookings();
+
+        // User menu dropdown (click to toggle)
+        const userMenuBtn = document.getElementById('userMenuBtn');
+        const userDropdownMenu = document.getElementById('userDropdownMenu');
+
+        if (userMenuBtn && userDropdownMenu) {
+            userMenuBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                userDropdownMenu.classList.toggle('hidden');
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!userDropdownMenu.contains(e.target) && !userMenuBtn.contains(e.target)) {
+                    userDropdownMenu.classList.add('hidden');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+
+
+
+

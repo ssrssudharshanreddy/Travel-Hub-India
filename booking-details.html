@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Details - TravelHub India</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #0f172a;
+            --muted: #475569;
+            --line: #dbe4f0;
+            --surface: #ffffff;
+            --surface-soft: #f8fbff;
+            --brand: #7c3aed;
+            --brand-dark: #5b21b6;
+            --accent: #ea580c;
+        }
+        body {
+            font-family: "Manrope", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 0% 0%, rgba(124, 58, 237, 0.09) 0, transparent 34%),
+                radial-gradient(circle at 100% 10%, rgba(34, 197, 94, 0.12) 0, transparent 35%),
+                linear-gradient(180deg, #f5f8ff 0%, #eef3fb 100%);
+        }
+        .display-font {
+            font-family: "Sora", sans-serif;
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(10px);
+        }
+        .ticket-shell {
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            box-shadow: 0 16px 44px rgba(15, 23, 42, 0.12);
+        }
+        .route-line {
+            position: relative;
+        }
+        .route-line::before {
+            content: "";
+            position: absolute;
+            left: 10px;
+            right: 10px;
+            top: 50%;
+            height: 2px;
+            transform: translateY(-50%);
+            background: linear-gradient(90deg, #bfdbfe 0%, #7c3aed 50%, #bfdbfe 100%);
+            opacity: 0.7;
+        }
+        .route-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 999px;
+            border: 2px solid #fff;
+            box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.35);
+            background: #7c3aed;
+            position: relative;
+            z-index: 1;
+        }
+        .info-tile {
+            border: 1px solid var(--line);
+            background: var(--surface-soft);
+        }
+        .fare-row {
+            border-bottom: 1px dashed #d1dbe8;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <nav class="glass-nav sticky top-0 z-50 border-b border-slate-200/70">
+        <div class="max-w-6xl mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3"><span class="h-12 w-12 rounded-xl overflow-hidden ring-2 ring-orange-300 shadow-lg"><img src="https://res.cloudinary.com/dlsf5iyct/image/upload/v1771428505/ChatGPT_Image_Feb_18_2026_08_53_28_PM_asdfghjk_bmefnx.png" alt="TravelHub India logo" class="h-full w-full object-cover object-center scale-[1.35] transition-transform duration-300 hover:scale-[1.5]"></span><span class="text-2xl font-extrabold bg-gradient-to-r from-orange-500 to-green-600 text-transparent bg-clip-text">TravelHub India</span></div>
+                <a href="my-bookings.html" class="inline-flex items-center px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:text-purple-700 hover:border-purple-300 transition font-semibold">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to My Bookings
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 py-8 md:py-10">
+        <div id="bookingCard" class="ticket-shell bg-white rounded-3xl overflow-hidden hidden">
+            <section class="relative bg-gradient-to-br from-indigo-700 via-purple-700 to-fuchsia-700 text-white p-6 md:p-8">
+                <div class="absolute right-0 top-0 w-56 h-56 bg-white/10 rounded-full -translate-y-20 translate-x-20"></div>
+                <div class="absolute right-20 bottom-0 w-44 h-44 bg-orange-300/20 rounded-full translate-y-16"></div>
+                <div class="relative flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
+                    <div>
+                        <p class="text-indigo-100 text-sm mb-2">Booking ID</p>
+                        <h1 id="bookingId" class="display-font text-3xl md:text-4xl tracking-tight"></h1>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="vehicleTypeBadge" class="px-4 py-2 rounded-full text-sm font-bold border"></span>
+                        <span id="statusBadge" class="px-4 py-2 rounded-full text-sm font-bold border"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="p-6 md:p-8">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-7">
+                    <div class="lg:col-span-2 border border-slate-200 rounded-2xl p-5 bg-white">
+                        <p class="text-xs uppercase tracking-wider text-slate-500 mb-3 font-bold">Journey Route</p>
+                        <div class="grid grid-cols-1 md:grid-cols-5 items-center gap-4">
+                            <div class="md:col-span-2">
+                                <p class="text-xs text-slate-500 mb-1">From</p>
+                                <p id="fromCity" class="display-font text-3xl leading-tight"></p>
+                            </div>
+                            <div class="route-line md:col-span-1 flex items-center justify-between px-2">
+                                <span class="route-dot"></span>
+                                <i class="fas fa-arrow-right text-xl text-purple-700 bg-white px-2 relative z-10"></i>
+                                <span class="route-dot"></span>
+                            </div>
+                            <div class="md:col-span-2 md:text-right">
+                                <p class="text-xs text-slate-500 mb-1">To</p>
+                                <p id="toCity" class="display-font text-3xl leading-tight"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl p-5 bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-100">
+                        <p class="text-sm text-slate-600 mb-1">Total Paid</p>
+                        <p class="display-font text-4xl text-orange-600 mb-1">₹<span id="totalAmount"></span></p>
+                        <p class="text-xs text-slate-500">Inclusive of taxes and fees</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-7">
+                    <div class="info-tile rounded-xl p-4">
+                        <p class="text-xs text-slate-500 mb-1"><i class="fas fa-calendar mr-1"></i>Travel Date</p>
+                        <p id="travelDate" class="font-extrabold text-slate-900"></p>
+                    </div>
+                    <div class="info-tile rounded-xl p-4">
+                        <p class="text-xs text-slate-500 mb-1"><i class="fas fa-clock mr-1"></i>Departure</p>
+                        <p id="startTime" class="font-extrabold text-slate-900"></p>
+                    </div>
+                    <div class="info-tile rounded-xl p-4">
+                        <p class="text-xs text-slate-500 mb-1"><i class="fas fa-clock mr-1"></i>Arrival</p>
+                        <p id="endTime" class="font-extrabold text-slate-900"></p>
+                    </div>
+                    <div class="info-tile rounded-xl p-4">
+                        <p class="text-xs text-slate-500 mb-1"><i class="fas fa-chair mr-1"></i>Seats</p>
+                        <p id="seats" class="font-extrabold text-slate-900 truncate"></p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-7">
+                    <div class="lg:col-span-2 border border-slate-200 rounded-2xl p-5 bg-white">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="display-font text-2xl">Passenger Details</h2>
+                            <span class="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded-full font-bold">Verified Booking</span>
+                        </div>
+                        <div id="passengersList" class="space-y-3"></div>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-2xl p-5 bg-white">
+                        <h3 class="display-font text-xl mb-4">Trip Snapshot</h3>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between items-start">
+                                <span class="text-slate-500">Service</span>
+                                <span id="vehicleName" class="font-bold text-right max-w-[60%]"></span>
+                            </div>
+                            <div class="flex justify-between items-start">
+                                <span class="text-slate-500">Category</span>
+                                <span id="vehicleCategory" class="font-bold text-right"></span>
+                            </div>
+                            <div class="flex justify-between items-start">
+                                <span class="text-slate-500">Vehicle No</span>
+                                <span id="vehicleNumber" class="font-bold text-right"></span>
+                            </div>
+                            <div class="flex justify-between items-start">
+                                <span id="referenceLabel" class="text-slate-500">Reference</span>
+                                <span id="referenceValue" class="font-bold text-right"></span>
+                            </div>
+                            <div class="flex justify-between items-start">
+                                <span class="text-slate-500">Passengers</span>
+                                <span id="passengerCount" class="font-bold text-right"></span>
+                            </div>
+                            <div class="flex justify-between items-start">
+                                <span class="text-slate-500">Contact</span>
+                                <span id="contactInfo" class="font-bold text-right max-w-[60%]"></span>
+                            </div>
+                            <div class="flex justify-between items-start">
+                                <span class="text-slate-500">Preferences</span>
+                                <span id="preferenceInfo" class="font-bold text-right max-w-[60%]"></span>
+                            </div>
+                            <div class="flex justify-between items-start">
+                                <span class="text-slate-500">Booked On</span>
+                                <span id="bookedOn" class="font-bold text-right"></span>
+                            </div>
+                            <div class="flex justify-between items-start">
+                                <span class="text-slate-500">Payment</span>
+                                <span id="paymentMethod" class="font-bold text-right"></span>
+                            </div>
+                            <div class="flex justify-between items-start">
+                                <span class="text-slate-500">Transaction</span>
+                                <span id="transactionId" class="font-bold text-right max-w-[60%]"></span>
+                            </div>
+                            <div class="flex justify-between items-start">
+                                <span class="text-slate-500">Gateway</span>
+                                <span id="paymentGateway" class="font-bold text-right"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 rounded-2xl p-5 bg-white">
+                    <h3 class="display-font text-xl mb-4">Fare Breakdown</h3>
+                    <div class="space-y-3">
+                        <div class="fare-row pb-2 flex justify-between items-center">
+                            <span class="text-slate-600">Base Fare</span>
+                            <span class="font-bold">₹<span id="baseAmount"></span></span>
+                        </div>
+                        <div class="fare-row pb-2 flex justify-between items-center">
+                            <span class="text-slate-600">GST (5%)</span>
+                            <span class="font-bold">₹<span id="gst"></span></span>
+                        </div>
+                        <div class="fare-row pb-2 flex justify-between items-center">
+                            <span class="text-slate-600">Convenience Fee</span>
+                            <span class="font-bold">₹<span id="convenienceFee"></span></span>
+                        </div>
+                        <div class="pt-2 flex justify-between items-center">
+                            <span class="text-lg font-extrabold">Grand Total</span>
+                            <span class="display-font text-3xl text-orange-600">₹<span id="totalAmountBottom"></span></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-5 flex flex-col sm:flex-row gap-3">
+                    <button id="downloadTicketBtn" class="px-5 py-3 rounded-xl bg-indigo-600 text-white font-bold hover:shadow-lg transition">
+                        <i class="fas fa-download mr-2"></i>Download Ticket
+                    </button>
+                    <button id="shareBookingBtn" class="px-5 py-3 rounded-xl border border-indigo-600 text-indigo-700 font-bold hover:bg-indigo-50 transition">
+                        <i class="fas fa-share-alt mr-2"></i>Share Booking
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <div id="emptyState" class="max-w-2xl mx-auto text-center bg-white rounded-3xl shadow-xl p-10 border border-slate-200 hidden">
+            <div class="w-20 h-20 rounded-full bg-slate-100 mx-auto flex items-center justify-center mb-4">
+                <i class="fas fa-ticket-alt text-3xl text-slate-400"></i>
+            </div>
+            <h2 class="display-font text-4xl text-slate-800 mb-3">Booking Not Found</h2>
+            <p class="text-slate-600 mb-6">The booking details are unavailable or you do not have access to this booking.</p>
+            <a href="my-bookings.html" class="inline-flex items-center px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-purple-700 text-white font-bold hover:shadow-lg transition">
+                <i class="fas fa-list mr-2"></i>Go to My Bookings
+            </a>
+        </div>
+    </main>
+
+    <script src="auth.js"></script>
+    <script src="database.js"></script>
+    <script>
+        requireAuth();
+
+        const user = getCurrentUser() || {};
+        const bookingId = sessionStorage.getItem('selectedBookingId');
+        const booking = bookingId ? getBookingById(bookingId) : null;
+
+        const typeMeta = {
+            bus: { label: 'Bus Booking', icon: 'fa-bus', className: 'bg-blue-50 text-blue-700 border-blue-300' },
+            train: { label: 'Train Booking', icon: 'fa-train', className: 'bg-emerald-50 text-emerald-700 border-emerald-300' },
+            flight: { label: 'Flight Booking', icon: 'fa-plane', className: 'bg-indigo-50 text-indigo-700 border-indigo-300' }
+        };
+
+        function showEmptyState() {
+            document.getElementById('emptyState').classList.remove('hidden');
+            document.getElementById('bookingCard').classList.add('hidden');
+        }
+
+        function formatDateTime(dateString) {
+            return new Date(dateString).toLocaleDateString('en-IN', {
+                day: 'numeric', month: 'long', year: 'numeric'
+            });
+        }
+
+        function downloadTicketFile(booking) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+            const W = 210, margin = 18;
+            let y = 0;
+
+            // Header bar
+            doc.setFillColor(103, 58, 183);
+            doc.rect(0, 0, W, 28, 'F');
+            doc.setDrawColor(255,255,255); doc.setLineWidth(0.8);
+            doc.circle(margin + 8, 14, 7, 'D');
+            doc.setFontSize(6.5); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
+            doc.text('TH', margin + 5.8, 15.5);
+            doc.setFontSize(17); doc.setFont('helvetica','bold');
+            doc.text('TravelHub India', margin + 20, 13);
+            doc.setFontSize(8.5); doc.setFont('helvetica','normal');
+            doc.text('E-Ticket / Booking Confirmation', margin + 20, 21);
+            // vehicle type badge
+            const vType = (booking.vehicleType || 'bus').toUpperCase();
+            doc.setFillColor(251,146,60);
+            doc.roundedRect(W - margin - 22, 8, 22, 12, 3, 3, 'F');
+            doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
+            doc.text(vType, W - margin - 11, 15.5, { align:'center' });
+
+            y = 38;
+
+            // Booking ID banner
+            doc.setFillColor(243,244,246);
+            doc.roundedRect(margin, y, W - 2*margin, 16, 4, 4, 'F');
+            doc.setFontSize(11); doc.setFont('helvetica','bold'); doc.setTextColor(103,58,183);
+            doc.text('Booking ID:', margin + 5, y + 10.5);
+            doc.setFontSize(13);
+            doc.text(booking.bookingId || '-', margin + 36, y + 10.5);
+            const refLabel = booking.vehicleType === 'bus' ? 'Ticket' : 'PNR';
+            const refValue = booking.bookingReference || booking.pnr || booking.ticketNumber || '-';
+            doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(107,114,128);
+            doc.text(`${refLabel}: ${refValue}`, W - margin - 30, y + 10.5);
+            // Status badge
+            const isConf = booking.status === 'confirmed';
+            doc.setFillColor(isConf ? 16 : 239, isConf ? 185 : 68, isConf ? 129 : 68);
+            doc.roundedRect(W - margin - 26, y + 2, 26, 8, 2, 2, 'F');
+            doc.setFontSize(7.5); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
+            doc.text(isConf ? 'CONFIRMED' : (booking.status||'').toUpperCase(), W - margin - 13, y + 7.5, { align:'center' });
+
+            y += 24;
+
+            // Journey details
+            doc.setDrawColor(229,231,235); doc.setLineWidth(0.4);
+            doc.line(margin, y, W - margin, y); y += 7;
+            doc.setFontSize(10); doc.setFont('helvetica','bold'); doc.setTextColor(31,41,55);
+            doc.text('Journey Details', margin, y); y += 8;
+
+            // From → To
+            doc.setFontSize(18); doc.setTextColor(103,58,183);
+            doc.text(booking.from || '-', margin, y + 6);
+            doc.setFontSize(11); doc.setTextColor(156,163,175);
+            doc.text('→', margin + 40, y + 6);
+            doc.setFontSize(18); doc.setTextColor(103,58,183);
+            doc.text(booking.to || '-', margin + 50, y + 6);
+            y += 18;
+
+            // Info grid — Date, Departure, Arrival, Seats
+            const seatDisplay = booking.vehicleType === 'bus'
+                ? (booking.seats||[]).join(', ') || '-'
+                : 'Auto-assigned';
+            const gridCols = [margin, margin + 46, margin + 92, margin + 138];
+            const gridLabels = ['Travel Date','Departure','Arrival','Seat(s)'];
+            const gridVals = [
+                formatDateTime(booking.travelDate),
+                booking.startTime || '-',
+                booking.endTime || '-',
+                seatDisplay
+            ];
+            gridLabels.forEach((lbl, i) => {
+                doc.setFontSize(7.5); doc.setFont('helvetica','normal'); doc.setTextColor(107,114,128);
+                doc.text(lbl, gridCols[i], y);
+                doc.setFontSize(10); doc.setFont('helvetica','bold'); doc.setTextColor(31,41,55);
+                doc.text(String(gridVals[i]), gridCols[i], y + 7);
+            });
+            y += 18;
+
+            // Vehicle & booking info row
+            const infoItems = [
+                ['Service', booking.vehicleName || '-'],
+                ['Category', booking.category || '-'],
+                ['Vehicle No', booking.vehicleNumber || '-'],
+                ['Booked On', formatDateTime(booking.bookingDate)]
+            ];
+            infoItems.forEach(([lbl, val], i) => {
+                const cx = gridCols[i];
+                doc.setFontSize(7.5); doc.setFont('helvetica','normal'); doc.setTextColor(107,114,128);
+                doc.text(lbl, cx, y);
+                doc.setFontSize(9); doc.setFont('helvetica','bold'); doc.setTextColor(31,41,55);
+                // Truncate long values for PDF
+                const truncated = String(val).length > 18 ? String(val).slice(0,16)+'…' : String(val);
+                doc.text(truncated, cx, y + 7);
+            });
+            y += 18;
+
+            // Contact & preferences
+            doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(107,114,128);
+            doc.text('Contact:', margin, y);
+            doc.setTextColor(31,41,55); doc.setFont('helvetica','bold');
+            doc.text(`${booking.userEmail || '-'}  |  ${booking.userPhone || '-'}`, margin + 18, y);
+            y += 8;
+
+            const pref = booking.preferences || {};
+            const prefTexts = Object.keys(pref).filter(k=>pref[k]).map(k=>`${k.replace(/([A-Z])/g,' $1').trim()}: ${pref[k]}`);
+            if (prefTexts.length) {
+                doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(107,114,128);
+                doc.text('Preferences:', margin, y);
+                doc.setTextColor(31,41,55); doc.setFont('helvetica','bold');
+                doc.text(prefTexts.join(' | '), margin + 26, y);
+                y += 8;
+            }
+
+            y += 2;
+            doc.setDrawColor(229,231,235); doc.line(margin, y, W - margin, y); y += 8;
+
+            // Passengers
+            doc.setFontSize(10); doc.setFont('helvetica','bold'); doc.setTextColor(31,41,55);
+            doc.text('Passenger Details', margin, y); y += 7;
+            (booking.passengers || []).forEach((p, i) => {
+                const rowBg = i % 2 === 0 ? [249,250,251] : [243,244,246];
+                doc.setFillColor(...rowBg);
+                doc.roundedRect(margin, y - 3, W - 2*margin, 10, 2, 2, 'F');
+                doc.setFontSize(9); doc.setFont('helvetica','bold'); doc.setTextColor(31,41,55);
+                doc.text(`${i+1}. ${p.name || '-'}`, margin + 4, y + 4);
+                doc.setFont('helvetica','normal'); doc.setTextColor(107,114,128);
+                doc.text(`${p.age} yrs, ${p.gender}`, margin + 72, y + 4);
+                const seatInfo = booking.vehicleType === 'bus' ? `Seat ${p.seat || '-'}` : 'Auto-assigned';
+                doc.setFillColor(224,231,255);
+                doc.roundedRect(W - margin - 36, y - 1.5, 36, 7, 2, 2, 'F');
+                doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.setTextColor(103,58,183);
+                doc.text(seatInfo, W - margin - 18, y + 3.5, { align:'center' });
+                y += 12;
+            });
+
+            y += 3;
+            doc.setDrawColor(229,231,235); doc.line(margin, y, W - margin, y); y += 8;
+
+            // Payment summary
+            doc.setFontSize(10); doc.setFont('helvetica','bold'); doc.setTextColor(31,41,55);
+            doc.text('Payment Summary', margin, y); y += 7;
+            [
+                ['Base Fare',       Number(booking.baseAmount||0).toLocaleString('en-IN')],
+                ['GST (5%)',        Number(booking.gst||0).toLocaleString('en-IN')],
+                ['Convenience Fee', Number(booking.convenienceFee||0).toLocaleString('en-IN')]
+            ].forEach(([label, val]) => {
+                doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(75,85,99);
+                doc.text(label, margin, y);
+                doc.text('Rs. ' + val, W - margin, y, { align:'right' });
+                y += 7;
+            });
+            // Total row
+            doc.setFillColor(103,58,183);
+            doc.roundedRect(margin, y, W - 2*margin, 11, 3, 3, 'F');
+            doc.setFontSize(10); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
+            doc.text('Total Paid', margin + 5, y + 7.5);
+            doc.text('Rs. ' + Number(booking.totalAmount||0).toLocaleString('en-IN'), W - margin - 5, y + 7.5, { align:'right' });
+            y += 18;
+
+            // Payment meta
+            doc.setFontSize(8.5); doc.setFont('helvetica','normal'); doc.setTextColor(107,114,128);
+            doc.text(`Payment Method: ${booking.paymentMethod || '-'}`, margin, y); y += 6;
+            doc.text(`Transaction ID:  ${booking.transactionId || '-'}`, margin, y); y += 6;
+            doc.text(`Gateway:         ${booking.paymentGateway || '-'}`, margin, y); y += 6;
+            doc.text(`Downloaded:      ${new Date().toLocaleString('en-IN')}`, margin, y); y += 10;
+
+            // Info box
+            doc.setDrawColor(234,179,8); doc.setFillColor(254,252,232); doc.setLineWidth(0.5);
+            doc.roundedRect(margin, y, W - 2*margin, 24, 3, 3, 'FD');
+            doc.setFontSize(9); doc.setFont('helvetica','bold'); doc.setTextColor(133,77,14);
+            doc.text('Important Information', margin + 5, y + 8);
+            doc.setFont('helvetica','normal'); doc.setFontSize(8);
+            ['• Carry a valid government-issued photo ID during your journey.',
+             '• Arrive at the boarding point at least 15 minutes before departure.'].forEach((tip, i) => {
+                doc.text(tip, margin + 5, y + 15 + i * 5);
+            });
+            y += 32;
+
+            // Footer
+            doc.setDrawColor(229,231,235); doc.line(margin, y, W - margin, y); y += 6;
+            doc.setFontSize(7.5); doc.setFont('helvetica','normal'); doc.setTextColor(156,163,175);
+            doc.text('TravelHub India | support@travelhub.in | 1800-123-4567', W/2, y, { align:'center' });
+
+            doc.save(`ticket-${booking.bookingId || 'travelhub'}.pdf`);
+        }
+
+        if (!booking || booking.userId !== user.userId) {
+            showEmptyState();
+        } else {
+            const meta = typeMeta[booking.vehicleType] || typeMeta.bus;
+            const statusClass = booking.status === 'confirmed'
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                : 'bg-rose-50 text-rose-700 border-rose-300';
+
+            document.getElementById('bookingId').textContent = booking.bookingId;
+            document.getElementById('fromCity').textContent = booking.from;
+            document.getElementById('toCity').textContent = booking.to;
+            document.getElementById('travelDate').textContent = formatDateTime(booking.travelDate);
+            document.getElementById('startTime').textContent = booking.startTime;
+            document.getElementById('endTime').textContent = booking.endTime;
+            const seatText = booking.vehicleType === 'bus'
+                ? (booking.seats || []).join(', ')
+                : 'Auto-assigned by operator';
+            document.getElementById('seats').textContent = seatText;
+            document.getElementById('vehicleName').textContent = booking.vehicleName || '-';
+            document.getElementById('vehicleCategory').textContent = booking.category || '-';
+            document.getElementById('vehicleNumber').textContent = booking.vehicleNumber || '-';
+            document.getElementById('referenceLabel').textContent = booking.vehicleType === 'bus' ? 'Ticket No' : 'PNR';
+            document.getElementById('referenceValue').textContent = booking.bookingReference || booking.pnr || booking.ticketNumber || '-';
+            document.getElementById('passengerCount').textContent = (booking.passengers || []).length;
+            document.getElementById('contactInfo').textContent = `${booking.userEmail || '-'} | ${booking.userPhone || '-'}`;
+            const pref = booking.preferences || {};
+            const prefTexts = Object.keys(pref)
+                .filter(key => pref[key])
+                .map(key => `${key.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase())}: ${pref[key]}`);
+            document.getElementById('preferenceInfo').textContent = prefTexts.length ? prefTexts.join(' | ') : 'No specific preference';
+            document.getElementById('bookedOn').textContent = formatDateTime(booking.bookingDate);
+            document.getElementById('paymentMethod').textContent = booking.paymentMethod || '-';
+            document.getElementById('transactionId').textContent = booking.transactionId || '-';
+            document.getElementById('paymentGateway').textContent = booking.paymentGateway || '-';
+            document.getElementById('baseAmount').textContent = Number(booking.baseAmount || 0).toLocaleString('en-IN');
+            document.getElementById('gst').textContent = Number(booking.gst || 0).toLocaleString('en-IN');
+            document.getElementById('convenienceFee').textContent = Number(booking.convenienceFee || 0).toLocaleString('en-IN');
+            document.getElementById('totalAmount').textContent = Number(booking.totalAmount || 0).toLocaleString('en-IN');
+            document.getElementById('totalAmountBottom').textContent = Number(booking.totalAmount || 0).toLocaleString('en-IN');
+
+            const vehicleTypeBadge = document.getElementById('vehicleTypeBadge');
+            vehicleTypeBadge.className = `px-4 py-2 rounded-full text-sm font-bold border ${meta.className}`;
+            vehicleTypeBadge.innerHTML = `<i class="fas ${meta.icon} mr-2"></i>${meta.label}`;
+
+            const statusBadge = document.getElementById('statusBadge');
+            statusBadge.className = `px-4 py-2 rounded-full text-sm font-bold border ${statusClass}`;
+            statusBadge.innerHTML = `<i class="fas ${booking.status === 'confirmed' ? 'fa-circle-check' : 'fa-circle-xmark'} mr-2"></i>${(booking.status || '').toUpperCase()}`;
+
+            const passengersList = document.getElementById('passengersList');
+            const passengers = booking.passengers || [];
+            passengersList.innerHTML = passengers.map((p, index) => `
+                <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/60">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <p class="font-extrabold text-slate-900">${p.name || 'Passenger ' + (index + 1)}</p>
+                            <p class="text-sm text-slate-600 mt-1">${p.age || '-'} years, ${p.gender || '-'}</p>
+                        </div>
+                        <span class="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm font-bold">
+                            ${booking.vehicleType === 'bus' ? `Seat ${p.seat || '-'}` : 'Seat Auto-assigned'}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('bookingCard').classList.remove('hidden');
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('downloadTicketBtn').addEventListener('click', () => downloadTicketFile(booking));
+            document.getElementById('shareBookingBtn').addEventListener('click', () => {
+                const text = `Booking ${booking.bookingId}\n${booking.from} -> ${booking.to}\n${formatDateTime(booking.travelDate)}\nClass: ${booking.travelClass || booking.category || '-'}`;
+                if (navigator.share) navigator.share({ title: 'TravelHub Booking', text });
+                else alert(text);
+            });
+        }
+    </script>
+</body>
+</html>

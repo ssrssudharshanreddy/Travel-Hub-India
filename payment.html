@@ -1,0 +1,559 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - TravelHub India</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3"><span class="h-12 w-12 rounded-xl overflow-hidden ring-2 ring-orange-300 shadow-lg"><img src="https://res.cloudinary.com/dlsf5iyct/image/upload/v1771428505/ChatGPT_Image_Feb_18_2026_08_53_28_PM_asdfghjk_bmefnx.png" alt="TravelHub India logo" class="h-full w-full object-cover object-center scale-[1.35] transition-transform duration-300 hover:scale-[1.5]"></span><span class="text-2xl font-bold bg-gradient-to-r from-orange-500 to-green-600 text-transparent bg-clip-text">TravelHub India</span></div>
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-lock text-green-600"></i>
+                    <span class="text-sm text-gray-600">Secure Payment</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Progress Steps -->
+    <div class="bg-white border-b">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-center space-x-4">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-green-600 text-white rounded-full flex items-center justify-center">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <span class="ml-2 text-gray-600">Select Seats</span>
+                </div>
+                <div class="w-16 h-1 bg-green-600"></div>
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-purple-600 text-white rounded-full flex items-center justify-center font-bold">2</div>
+                    <span class="ml-2 font-semibold text-purple-600">Payment</span>
+                </div>
+                <div class="w-16 h-1 bg-gray-300"></div>
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-gray-300 text-gray-600 rounded-full flex items-center justify-center font-bold">3</div>
+                    <span class="ml-2 text-gray-500">Confirmation</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Payment Methods -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h2 class="text-2xl font-bold mb-6">Choose Payment Method</h2>
+                    <div id="paymentAlert" class="hidden mb-4 rounded-lg px-4 py-3 text-sm font-semibold"></div>
+                    <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-800">
+                        <i class="fas fa-hourglass-half"></i>
+                        <span>Session expires in <b id="intentTimer">10:00</b></span>
+                    </div>
+
+                    <!-- Payment Tabs -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+                        <button class="payment-tab active px-4 py-3 border-2 border-purple-600 bg-purple-50 rounded-lg font-semibold text-purple-700 transition" data-method="upi">
+                            <i class="fas fa-mobile-alt text-2xl mb-1"></i>
+                            <p class="text-sm">UPI</p>
+                        </button>
+                        <button class="payment-tab px-4 py-3 border-2 border-gray-300 rounded-lg font-semibold text-gray-700 hover:border-purple-600 transition" data-method="card">
+                            <i class="fas fa-credit-card text-2xl mb-1"></i>
+                            <p class="text-sm">Card</p>
+                        </button>
+                        <button class="payment-tab px-4 py-3 border-2 border-gray-300 rounded-lg font-semibold text-gray-700 hover:border-purple-600 transition" data-method="netbanking">
+                            <i class="fas fa-university text-2xl mb-1"></i>
+                            <p class="text-sm">Net Banking</p>
+                        </button>
+                        <button class="payment-tab px-4 py-3 border-2 border-gray-300 rounded-lg font-semibold text-gray-700 hover:border-purple-600 transition" data-method="wallet">
+                            <i class="fas fa-wallet text-2xl mb-1"></i>
+                            <p class="text-sm">Wallet</p>
+                        </button>
+                    </div>
+
+                    <!-- UPI Payment -->
+                    <div id="upiPayment" class="payment-method">
+                        <h3 class="font-bold mb-4">Pay with UPI</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-700 mb-2">Enter UPI ID</label>
+                                <input 
+                                    type="text" 
+                                    id="upiId"
+                                    placeholder="yourname@paytm / yourname@phonepe"
+                                    class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-purple-500"
+                                >
+                            </div>
+                            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                                <p class="text-sm text-blue-800">
+                                    <i class="fas fa-info-circle mr-2"></i>
+                                    You will receive a payment request on your UPI app
+                                </p>
+                            </div>
+                            <div class="grid grid-cols-3 gap-4">
+                                <button class="border-2 border-gray-300 rounded-lg p-4 hover:border-purple-600 transition">
+                                    <img src="https://img.icons8.com/color/48/000000/paytm.png" class="w-12 h-12 mx-auto mb-2">
+                                    <p class="text-xs font-semibold">Paytm</p>
+                                </button>
+                                <button class="border-2 border-gray-300 rounded-lg p-4 hover:border-purple-600 transition">
+                                    <img src="https://img.icons8.com/color/48/000000/google-pay-india.png" class="w-12 h-12 mx-auto mb-2">
+                                    <p class="text-xs font-semibold">Google Pay</p>
+                                </button>
+                                <button class="border-2 border-gray-300 rounded-lg p-4 hover:border-purple-600 transition">
+                                    <img src="https://img.icons8.com/color/48/000000/phonepe.png" class="w-12 h-12 mx-auto mb-2">
+                                    <p class="text-xs font-semibold">PhonePe</p>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Payment -->
+                    <div id="cardPayment" class="payment-method hidden">
+                        <h3 class="font-bold mb-4">Pay with Credit/Debit Card</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-700 mb-2">Card Number</label>
+                                <input 
+                                    type="text" 
+                                    id="cardNumber"
+                                    placeholder="1234 5678 9012 3456"
+                                    maxlength="19"
+                                    class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-purple-500"
+                                >
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-gray-700 mb-2">Expiry Date</label>
+                                    <input 
+                                        type="text" 
+                                        id="expiry"
+                                        placeholder="MM/YY"
+                                        maxlength="5"
+                                        class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-purple-500"
+                                    >
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 mb-2">CVV</label>
+                                    <input 
+                                        type="password" 
+                                        id="cvv"
+                                        placeholder="123"
+                                        maxlength="3"
+                                        class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-purple-500"
+                                    >
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-2">Cardholder Name</label>
+                                <input 
+                                    type="text" 
+                                    id="cardName"
+                                    placeholder="Name as on card"
+                                    class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-purple-500"
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Net Banking -->
+                    <div id="netbankingPayment" class="payment-method hidden">
+                        <h3 class="font-bold mb-4">Select Your Bank</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            <button class="bank-option border-2 border-gray-300 rounded-lg p-4 hover:border-purple-600 transition text-left" data-bank="SBI">
+                                <p class="font-semibold">SBI</p>
+                            </button>
+                            <button class="bank-option border-2 border-gray-300 rounded-lg p-4 hover:border-purple-600 transition text-left" data-bank="HDFC">
+                                <p class="font-semibold">HDFC Bank</p>
+                            </button>
+                            <button class="bank-option border-2 border-gray-300 rounded-lg p-4 hover:border-purple-600 transition text-left" data-bank="ICICI">
+                                <p class="font-semibold">ICICI Bank</p>
+                            </button>
+                            <button class="bank-option border-2 border-gray-300 rounded-lg p-4 hover:border-purple-600 transition text-left" data-bank="AXIS">
+                                <p class="font-semibold">Axis Bank</p>
+                            </button>
+                            <button class="bank-option border-2 border-gray-300 rounded-lg p-4 hover:border-purple-600 transition text-left" data-bank="KOTAK">
+                                <p class="font-semibold">Kotak Bank</p>
+                            </button>
+                            <button class="bank-option border-2 border-gray-300 rounded-lg p-4 hover:border-purple-600 transition text-left" data-bank="OTHER">
+                                <p class="font-semibold">Other Banks</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Wallet -->
+                    <div id="walletPayment" class="payment-method hidden">
+                        <h3 class="font-bold mb-4">Choose Wallet</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <button class="wallet-option border-2 border-gray-300 rounded-lg p-6 hover:border-purple-600 transition" data-wallet="Paytm Wallet">
+                                <img src="https://img.icons8.com/color/48/000000/paytm.png" class="w-16 h-16 mx-auto mb-2">
+                                <p class="font-semibold">Paytm Wallet</p>
+                            </button>
+                            <button class="wallet-option border-2 border-gray-300 rounded-lg p-6 hover:border-purple-600 transition" data-wallet="MobiKwik">
+                                <i class="fas fa-wallet text-4xl text-purple-600 mb-2"></i>
+                                <p class="font-semibold">MobiKwik</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Pay Button -->
+                    <button 
+                        id="payBtn"
+                        class="w-full mt-6 bg-gradient-to-r from-green-500 to-green-600 text-white py-4 rounded-lg font-bold text-lg shadow-lg hover:shadow-xl transition"
+                    >
+                        <i class="fas fa-lock mr-2"></i>
+                        Pay ₹<span id="payAmount">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Booking Summary -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-xl shadow-md p-6 sticky top-24">
+                    <h3 class="text-xl font-bold mb-4">Booking Summary</h3>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div>
+                            <p class="text-sm text-gray-600">Journey</p>
+                            <p class="font-bold" id="journeyRoute"></p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-600">Date</p>
+                            <p class="font-bold" id="journeyDate"></p>
+                        </div>
+                        <div>
+                            <p id="seatOrPassengerLabel" class="text-sm text-gray-600">Seats</p>
+                            <div id="seatsDisplay" class="flex flex-wrap gap-2 mt-1"></div>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-600">Fare Class</p>
+                            <p class="font-bold" id="travelClassSummary">-</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-600">Passengers</p>
+                            <div id="passengersDisplay" class="mt-1"></div>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-600">Contact</p>
+                            <p class="font-bold text-sm" id="contactSummary">-</p>
+                        </div>
+                    </div>
+
+                    <div class="border-t pt-4 space-y-2">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Base Fare</span>
+                            <span class="font-semibold">₹<span id="baseFare">0</span></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">GST (5%)</span>
+                            <span class="font-semibold">₹<span id="gst">0</span></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Convenience Fee</span>
+                            <span class="font-semibold">₹<span id="convFee">0</span></span>
+                        </div>
+                        <div class="border-t pt-2 flex justify-between text-lg font-bold">
+                            <span>Total</span>
+                            <span class="text-orange-600">₹<span id="total">0</span></span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 bg-green-50 border border-green-200 rounded-lg p-4">
+                        <div class="flex items-start">
+                            <i class="fas fa-shield-alt text-green-600 mt-1 mr-3"></i>
+                            <div>
+                                <p class="font-semibold text-green-800 text-sm">100% Secure Payment</p>
+                                <p class="text-xs text-green-700 mt-1">Your payment information is encrypted and secure</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="database.js"></script>
+    <script>
+        requireAuth();
+        const user = getCurrentUser() || { userId: '' };
+
+        // Get booking data
+        const bookingData = JSON.parse(sessionStorage.getItem('bookingData') || 'null');
+        
+        if (!bookingData) {
+            window.location.href = 'home.html';
+        }
+
+        const safeBookingData = bookingData || {
+            vehicle: { from: '', to: '', id: '' },
+            searchParams: { date: new Date().toISOString().split('T')[0], type: 'buses' },
+            seats: [],
+            passengers: [],
+            contactDetails: { email: '', phone: '' },
+            preferences: {},
+            pricing: { baseFare: 0, gst: 0, convenienceFee: 0, total: 0 }
+        };
+
+        let selectedPaymentMethod = 'upi';
+        let selectedBank = '';
+        let selectedWallet = '';
+        let isSubmitting = false;
+        const intentId = sessionStorage.getItem('bookingIntentId');
+        const bookingIntent = intentId ? getBookingIntent(intentId) : null;
+
+        if (!bookingIntent || bookingIntent.status !== 'pending') {
+            alert('Your booking session is invalid or expired. Please restart booking.');
+            window.location.href = 'booking.html';
+        }
+
+        if (
+            bookingIntent &&
+            (
+                bookingIntent.vehicleId !== safeBookingData.vehicle.id ||
+                bookingIntent.travelDate !== safeBookingData.searchParams.date ||
+                Number(bookingIntent.pricing?.total || 0) !== Number(safeBookingData.pricing?.total || 0) ||
+                (bookingIntent.travelClass || '') !== (safeBookingData.travelClass || safeBookingData.preferences?.travelClass || '')
+            )
+        ) {
+            alert('Checkout session mismatch detected. Please restart booking.');
+            window.location.href = 'booking.html';
+        }
+
+        // Display booking summary
+        document.getElementById('journeyRoute').textContent = `${safeBookingData.vehicle.from} → ${safeBookingData.vehicle.to}`;
+        document.getElementById('journeyDate').textContent = new Date(safeBookingData.searchParams.date).toLocaleDateString('en-IN');
+        
+        const normalizedTypeForSummary = (safeBookingData.searchParams.type || 'buses').replace(/s$/, '');
+        document.getElementById('seatOrPassengerLabel').textContent = normalizedTypeForSummary === 'bus' ? 'Seats' : 'Passengers';
+        document.getElementById('travelClassSummary').textContent = safeBookingData.travelClass || safeBookingData.preferences?.travelClass || safeBookingData.vehicle.category || '-';
+        document.getElementById('seatsDisplay').innerHTML = safeBookingData.seats.map((seat, index) => {
+            const text = normalizedTypeForSummary === 'bus' ? seat : `Passenger ${index + 1}`;
+            return `<span class="px-2 py-1 bg-purple-100 text-purple-700 rounded text-sm font-semibold">${text}</span>`;
+        }).join('');
+        
+        document.getElementById('passengersDisplay').innerHTML = safeBookingData.passengers.map(p => 
+            `<p class="text-sm">${p.name}, ${p.age}yrs</p>`
+        ).join('');
+        document.getElementById('contactSummary').textContent =
+            `${safeBookingData.contactDetails?.email || '-'} | ${safeBookingData.contactDetails?.phone || '-'}`;
+
+        document.getElementById('baseFare').textContent = safeBookingData.pricing.baseFare.toLocaleString();
+        document.getElementById('gst').textContent = safeBookingData.pricing.gst.toLocaleString();
+        document.getElementById('convFee').textContent = safeBookingData.pricing.convenienceFee.toLocaleString();
+        document.getElementById('total').textContent = safeBookingData.pricing.total.toLocaleString();
+        document.getElementById('payAmount').textContent = safeBookingData.pricing.total.toLocaleString();
+
+        function showPaymentAlert(message, type = 'error') {
+            const box = document.getElementById('paymentAlert');
+            box.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-green-50', 'text-green-700', 'border-green-200');
+            if (type === 'success') {
+                box.classList.add('bg-green-50', 'text-green-700', 'border', 'border-green-200');
+            } else {
+                box.classList.add('bg-red-50', 'text-red-700', 'border', 'border-red-200');
+            }
+            box.textContent = message;
+        }
+
+        function hidePaymentAlert() {
+            const box = document.getElementById('paymentAlert');
+            box.classList.add('hidden');
+        }
+
+        function startIntentTimer() {
+            const timerEl = document.getElementById('intentTimer');
+            function tick() {
+                const liveIntent = getBookingIntent(intentId);
+                if (!liveIntent || liveIntent.status !== 'pending') {
+                    timerEl.textContent = '00:00';
+                    showPaymentAlert('Payment session expired. Please restart booking.');
+                    document.getElementById('payBtn').disabled = true;
+                    return;
+                }
+                const remainMs = new Date(liveIntent.expiresAt).getTime() - Date.now();
+                if (remainMs <= 0) {
+                    timerEl.textContent = '00:00';
+                    showPaymentAlert('Payment session expired. Please restart booking.');
+                    document.getElementById('payBtn').disabled = true;
+                    return;
+                }
+                const mins = Math.floor(remainMs / 60000);
+                const secs = Math.floor((remainMs % 60000) / 1000);
+                timerEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+            tick();
+            setInterval(tick, 1000);
+        }
+
+        function setSelectedOption(selector, selectedElement) {
+            document.querySelectorAll(selector).forEach(btn => {
+                btn.classList.remove('border-purple-600', 'bg-purple-50');
+                btn.classList.add('border-gray-300');
+            });
+            selectedElement.classList.remove('border-gray-300');
+            selectedElement.classList.add('border-purple-600', 'bg-purple-50');
+        }
+
+        function luhnCheck(number) {
+            const digits = String(number || '').replace(/\D/g, '');
+            let sum = 0;
+            let shouldDouble = false;
+            for (let i = digits.length - 1; i >= 0; i--) {
+                let d = parseInt(digits.charAt(i), 10);
+                if (shouldDouble) {
+                    d *= 2;
+                    if (d > 9) d -= 9;
+                }
+                sum += d;
+                shouldDouble = !shouldDouble;
+            }
+            return digits.length >= 12 && sum % 10 === 0;
+        }
+
+        function validatePaymentInput() {
+            if (selectedPaymentMethod === 'upi') {
+                const upi = (document.getElementById('upiId').value || '').trim();
+                if (!/^[a-zA-Z0-9.\-_]{2,}@[a-zA-Z]{2,}$/.test(upi)) {
+                    return { valid: false, message: 'Enter a valid UPI ID.' };
+                }
+                return { valid: true, meta: { gateway: 'UPI', reference: upi } };
+            }
+
+            if (selectedPaymentMethod === 'card') {
+                const cardNumber = (document.getElementById('cardNumber').value || '').replace(/\s/g, '');
+                const expiry = (document.getElementById('expiry').value || '').trim();
+                const cvv = (document.getElementById('cvv').value || '').trim();
+                const cardName = (document.getElementById('cardName').value || '').trim();
+                if (!luhnCheck(cardNumber)) return { valid: false, message: 'Enter a valid card number.' };
+                if (!/^\d{2}\/\d{2}$/.test(expiry)) return { valid: false, message: 'Enter expiry in MM/YY format.' };
+                const [mm, yy] = expiry.split('/').map(Number);
+                if (mm < 1 || mm > 12) return { valid: false, message: 'Invalid card expiry month.' };
+                const exp = new Date(2000 + yy, mm, 0, 23, 59, 59, 999);
+                if (Date.now() > exp.getTime()) return { valid: false, message: 'Card is expired.' };
+                if (!/^\d{3}$/.test(cvv)) return { valid: false, message: 'Enter a valid 3-digit CVV.' };
+                if (cardName.length < 3) return { valid: false, message: 'Enter cardholder name.' };
+                return { valid: true, meta: { gateway: 'CARD', reference: `**** **** **** ${cardNumber.slice(-4)}` } };
+            }
+
+            if (selectedPaymentMethod === 'netbanking') {
+                if (!selectedBank) return { valid: false, message: 'Select a bank for net banking.' };
+                return { valid: true, meta: { gateway: 'NETBANKING', reference: selectedBank } };
+            }
+
+            if (selectedPaymentMethod === 'wallet') {
+                if (!selectedWallet) return { valid: false, message: 'Select a wallet.' };
+                return { valid: true, meta: { gateway: 'WALLET', reference: selectedWallet } };
+            }
+
+            return { valid: false, message: 'Unsupported payment method.' };
+        }
+
+        // Payment method tabs
+        document.querySelectorAll('.payment-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                hidePaymentAlert();
+                document.querySelectorAll('.payment-tab').forEach(t => {
+                    t.classList.remove('active', 'border-purple-600', 'bg-purple-50', 'text-purple-700');
+                    t.classList.add('border-gray-300', 'text-gray-700');
+                });
+                
+                this.classList.add('active', 'border-purple-600', 'bg-purple-50', 'text-purple-700');
+                
+                document.querySelectorAll('.payment-method').forEach(m => m.classList.add('hidden'));
+                
+                selectedPaymentMethod = this.dataset.method;
+                document.getElementById(selectedPaymentMethod + 'Payment').classList.remove('hidden');
+            });
+        });
+
+        document.querySelectorAll('.bank-option').forEach(btn => {
+            btn.addEventListener('click', function() {
+                selectedBank = this.dataset.bank || '';
+                setSelectedOption('.bank-option', this);
+            });
+        });
+
+        document.querySelectorAll('.wallet-option').forEach(btn => {
+            btn.addEventListener('click', function() {
+                selectedWallet = this.dataset.wallet || '';
+                setSelectedOption('.wallet-option', this);
+            });
+        });
+
+        // Process payment
+        document.getElementById('payBtn').addEventListener('click', function() {
+            if (isSubmitting) return;
+            hidePaymentAlert();
+            const liveIntent = getBookingIntent(intentId);
+            if (!liveIntent || liveIntent.status !== 'pending') {
+                showPaymentAlert('Payment session expired. Please restart booking.');
+                return;
+            }
+
+            const validation = validatePaymentInput();
+            if (!validation.valid) {
+                showPaymentAlert(validation.message);
+                return;
+            }
+
+            const btn = this;
+            isSubmitting = true;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Processing Payment...';
+
+            // Simulate payment processing
+            setTimeout(() => {
+                const txId = 'TXN' + Date.now() + Math.floor(Math.random() * 1000);
+                const result = confirmBookingPayment(intentId, {
+                    method: selectedPaymentMethod,
+                    transactionId: txId,
+                    gateway: validation.meta.gateway,
+                    reference: validation.meta.reference
+                });
+
+                if (result.success) {
+                    sessionStorage.setItem('bookingConfirmation', JSON.stringify(result.booking));
+                    sessionStorage.removeItem('bookingData');
+                    sessionStorage.removeItem('bookingIntentId');
+                    sessionStorage.removeItem('selectedVehicle');
+                    window.location.href = 'booking-success.html';
+                } else {
+                    showPaymentAlert('Payment failed: ' + result.message);
+                    isSubmitting = false;
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-lock mr-2"></i>Pay ₹' + safeBookingData.pricing.total.toLocaleString();
+                }
+            }, 2000);
+        });
+
+        // Card number formatting
+        document.getElementById('cardNumber')?.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s/g, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+            e.target.value = formattedValue;
+        });
+
+        // Expiry formatting
+        document.getElementById('expiry')?.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.slice(0, 2) + '/' + value.slice(2, 4);
+            }
+            e.target.value = value;
+        });
+
+        startIntentTimer();
+    </script>
+</body>
+</html>
+
+
+
